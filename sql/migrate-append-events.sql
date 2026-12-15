@@ -15,6 +15,11 @@
 -- "Duplicate column name"; that means it already worked.
 -- ============================================================================
 
+-- 0. An earlier run of sql/schema.mariadb.sql may have left an empty `attendees` table
+--    whose foreign key points at the old `registrations.id` and blocks step 2 (error #1833).
+--    It is rebuilt in step 5. Check first:  SELECT COUNT(*) FROM `attendees`;  (expect 0)
+DROP TABLE IF EXISTS `attendees`;
+
 -- 1. Same charset/collation as `attendees` so the two tables join cleanly.
 ALTER TABLE `registrations` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
