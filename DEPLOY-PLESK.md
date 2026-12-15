@@ -67,7 +67,7 @@ DB_USER = maadcommy_eventsuser
 1. Plesk → **Databases** → click **phpMyAdmin** next to your new DB
 2. In phpMyAdmin: left panel → click `maadcommy_events`
 3. Click **SQL** tab at the top
-4. Open `sql/setup.sql` from this repo → copy all content → paste → click **Go**
+4. Open `sql/schema.mariadb.sql` from this repo → copy all content → paste → click **Go**
 5. You should see: *"Your SQL query has been executed successfully"*
 6. Left panel → click `registrations` to verify the table was created
 
@@ -245,7 +245,7 @@ email:verify
 When the next event comes (e.g. MAAD AGM 2026):
 
 1. **Create new DB** in Plesk → `maadcommy_agm2026`
-2. **Apply schema** → paste `sql/setup.sql` in phpMyAdmin
+2. **Apply schema** → paste `sql/schema.mariadb.sql` in phpMyAdmin
 3. **Update ENV VARS** in Plesk Node.js:
    ```
    DB_NAME          = maadcommy_agm2026

@@ -34,7 +34,7 @@ maad-map-system/
 │   └── templates/
 │       └── emails.js       ← 3 HTML email templates
 ├── sql/
-│   └── setup.sql           ← cPanel phpMyAdmin SQL (paste directly)
+│   └── schema.mariadb.sql  ← phpMyAdmin SQL: registrations + attendees (paste directly)
 ├── .env.example            ← Config template
 └── .github/workflows/
     └── ci.yml              ← GitHub Actions CI with MySQL service
@@ -92,7 +92,7 @@ Open:
    - Set a strong password
 4. **Add User to Database** → grant **ALL PRIVILEGES**
 5. Open **phpMyAdmin** → select `cpanelusername_maad_map` → click **SQL** tab
-6. Paste the entire contents of `sql/setup.sql` → click **Go**
+6. Paste the entire contents of `sql/schema.mariadb.sql` → click **Go**
 
 Update `.env`:
 ```env
@@ -239,7 +239,7 @@ Admin → admin.html dashboard
 
 ---
 
-## MySQL Table: `registrations`
+## Legacy flat table (JSC 2026, not used by the app now; the app uses `registrations` + `attendees` from sql/schema.mariadb.sql)
 
 | Column | Type | Notes |
 |--------|------|-------|
@@ -277,7 +277,7 @@ Admin → admin.html dashboard
 
 This system is reusable across MAAD events. For each new event:
 1. Update `.env` — change `EVENT_NAME`, `EVENT_DATE`, `EVENT_CAPACITY`, `BILLPLZ_COLLECTION_ID`
-2. Create a new database (`maad_agm2025`, `maad_dinner2026`, etc.) and run `sql/setup.sql`
+2. Create a new database (`maad_agm2025`, `maad_dinner2026`, etc.) and run `sql/schema.mariadb.sql`
 3. Point `DB_NAME` to the new database
 
 All registration data is isolated per database.

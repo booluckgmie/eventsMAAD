@@ -1,23 +1,14 @@
 // server/services/db-migrate.js
-// Seed/status helper for Supabase (schema itself is managed via Supabase migrations).
+// Seed/status helper for MariaDB (schema: sql/schema.mariadb.sql).
 //
 // Usage:
 //   npm run db:seed      — insert demo rows (no-op if already present)
-//   npm run db:status    — show live counts
+//   npm run db:status    — show live counts and check the table layout
 'use strict';
 
 require('dotenv').config();
-const { createClient } = require('@supabase/supabase-js');
+const db = require('./db');
 const crypto = require('crypto');
-
-function makeClient() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) {
-    throw new Error('Missing SUPABASE_URL / SUPABASE_SECRET_KEY');
-  }
-  return createClient(url, key, { auth: { persistSession: false } });
-}
 
 function qrHash(regId, idx) {
   return crypto.createHash('sha256').update(`${regId}-${idx}-${Date.now()}-${Math.random()}`).digest('hex').slice(0, 24);
@@ -51,44 +42,33 @@ const SEEDS = [
   },
 ];
 
-async function status(db) {
-  const [{ count: regCount }, { data: paidRows }, { count: attCount }, { count: ciCount }, { data: pkgRows }] = await Promise.all([
-    db.from('registrations').select('*', { count: 'exact', head: true }),
-    db.from('registrations').select('id').eq('paid', true),
-    db.from('attendees').select('*', { count: 'exact', head: true }),
-    db.from('attendees').select('*', { count: 'exact', head: true }).eq('checked_in', true),
-    db.from('registrations').select('package_type'),
-  ]);
-  console.log('Registrations :', regCount || 0);
-  console.log('Paid          :', (paidRows || []).length);
-  console.log('Attendees     :', attCount || 0);
-  console.log('Checked-in    :', ciCount || 0);
-  const byPkg = {};
-  (pkgRows || []).forEach(p => { byPkg[p.package_type] = (byPkg[p.package_type] || 0) + 1; });
-  Object.entries(byPkg).forEach(([k, n]) => console.log(`  ${k.padEnd(15)}`, n));
+async function status() {
+  const problems = await db.checkSchema();
+  if (problems.length) { problems.forEach(p => console.log('  ✗', p)); }
+  else console.log('Schema        : OK');
+  const s = await db.getStats();
+  console.log('Registrations :', s.totalRegistrations);
+  console.log('Paid          :', s.paid);
+  console.log('Attendees     :', s.totalAttendees);
+  console.log('Checked-in    :', s.checkedIn);
+  Object.entries(s.byPackage).forEach(([k, n]) => console.log(`  ${k.padEnd(15)}`, n));
 }
 
-async function seed(db) {
+async function seed() {
   for (const s of SEEDS) {
     const r = s.reg;
-    const { error: regErr } = await db.from('registrations').upsert({
-      id: r.id, reg_mode: r.reg_mode, package_type: r.package_type, membership: r.membership,
-      tier_key: r.tier_key, category_label: r.category_label, pax_count: r.pax_count,
-      total_amount: r.total_amount, payment_method: r.payment_method, paid: r.paid || false,
-      bill_id: r.bill_id || null, bill_url: r.bill_url || null,
-      receipt_status: r.receipt_status || null, consent_tnc: r.consent_tnc, consent_pdpa: r.consent_pdpa,
-    }, { onConflict: 'id', ignoreDuplicates: true });
-    if (regErr) throw new Error(regErr.message);
-
-    const attendeeRows = s.attendees.map(a => ({
-      registration_id: r.id, is_primary: a.is_primary, title: a.title, full_name: a.full_name,
-      nric_passport: a.nric_passport, email: a.email, phone_mobile: a.phone_mobile, phone_office: a.phone_office,
-      institution: a.institution, address_practice: a.address_practice, mdc_no: a.mdc_no,
-      food_preference: a.food_preference, qr_hash: qrHash(r.id, a.full_name), checked_in: false,
-    }));
-    const { error: attErr } = await db.from('attendees').upsert(attendeeRows, { onConflict: 'qr_hash', ignoreDuplicates: true });
-    if (attErr) throw new Error(attErr.message);
-
+    if (await db.findRegistrationById(r.id)) { console.log(`  = ${r.id} already present`); continue; }
+    await db.createRegistration({
+      id: r.id, regMode: r.reg_mode, packageType: r.package_type, membership: r.membership,
+      tierKey: r.tier_key, categoryLabel: r.category_label, paxCount: r.pax_count,
+      totalAmount: r.total_amount, paymentMethod: r.payment_method, paid: r.paid || false,
+      paidAt: r.paid ? new Date() : null, billId: r.bill_id, billUrl: r.bill_url,
+      receiptStatus: r.receipt_status, consentTnc: r.consent_tnc, consentPdpa: r.consent_pdpa,
+    }, s.attendees.map(a => ({
+      title: a.title, fullName: a.full_name, nricPassport: a.nric_passport, email: a.email,
+      phoneMobile: a.phone_mobile, phoneOffice: a.phone_office, institution: a.institution,
+      addressPractice: a.address_practice, mdcNo: a.mdc_no, foodPreference: a.food_preference,
+    })));
     console.log(`  ✓ ${r.id} — ${s.attendees.length} attendee(s)`);
   }
 }
@@ -96,20 +76,15 @@ async function seed(db) {
 async function main() {
   const wantSeed = process.argv.includes('--seed') || process.argv.includes('--reset');
   const wantStatus = process.argv.includes('--status');
-
-  const db = makeClient();
   try {
-    if (wantStatus) {
-      await status(db);
-      return;
-    }
-    if (wantSeed) {
-      await seed(db);
-    }
-    console.log('\n[MIGRATE] ✅ Done. Run: npm run dev\n');
+    if (wantStatus) await status();
+    else if (wantSeed) { await seed(); console.log('\n[MIGRATE] ✅ Done. Run: npm run dev\n'); }
+    else console.log('Use --seed or --status');
   } catch (e) {
     console.error('\n[MIGRATE] ✗', e.message);
-    process.exit(1);
+    process.exitCode = 1;
+  } finally {
+    await db.getPool().end().catch(() => {});
   }
 }
 

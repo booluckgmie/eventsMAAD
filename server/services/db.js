@@ -1,35 +1,73 @@
 // server/services/db.js
-// Supabase (PostgREST) client + full CRUD layer for registrations + attendees.
+// MariaDB / MySQL (mysql2) data layer for registrations + attendees.
+// Same exported API as the old Supabase version, so routes are unchanged.
 'use strict';
 
 require('dotenv').config();
-const { createClient } = require('@supabase/supabase-js');
+const mysql  = require('mysql2/promise');
 const crypto = require('crypto');
 
-// ── Client (singleton) ───────────────────────────────────────────
-let _client = null;
+// Table names are configurable (default: registrations / attendees) but must be plain identifiers.
+const ident = (v, d) => {
+  const s = String(v || d);
+  if (!/^[A-Za-z0-9_]+$/.test(s)) throw new Error(`[DB] invalid table name: ${s}`);
+  return '`' + s + '`';
+};
+const REG = ident(process.env.REG_TABLE, 'registrations');
+const ATT = ident(process.env.ATT_TABLE, 'attendees');
 
-function getClient() {
-  if (_client) return _client;
+// Columns the app reads/writes. testConnection() compares these with the live tables.
+const REQUIRED_COLUMNS = {
+  [REG]: ['id', 'reg_mode', 'package_type', 'membership', 'tier_key', 'category_label', 'pax_count',
+    'total_amount', 'payment_method', 'paid', 'paid_at', 'bill_id', 'bill_url', 'receipt_data',
+    'receipt_mime', 'receipt_filename', 'receipt_status', 'consent_tnc', 'consent_pdpa',
+    'registered_at', 'updated_at'],
+  [ATT]: ['id', 'registration_id', 'is_primary', 'title', 'full_name', 'nric_passport', 'email',
+    'phone_mobile', 'phone_office', 'institution', 'address_practice', 'mdc_no', 'food_preference',
+    'qr_hash', 'checked_in', 'ci_mode', 'ci_at', 'created_at'],
+};
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) {
-    throw new Error('[DB] Missing environment variable: SUPABASE_URL / SUPABASE_SECRET_KEY');
+// ── Pool (singleton) ─────────────────────────────────────────────
+let _pool = null;
+
+function getPool() {
+  if (_pool) return _pool;
+  const e = process.env;
+  if (!e.DB_USER || !e.DB_NAME) {
+    throw new Error('[DB] Missing environment variable: DB_USER / DB_NAME (and DB_PASSWORD, DB_HOST)');
   }
-
-  _client = createClient(url, key, { auth: { persistSession: false } });
-  return _client;
+  _pool = mysql.createPool({
+    host: e.DB_HOST || 'localhost',
+    port: Number(e.DB_PORT || 3306),
+    user: e.DB_USER,
+    password: e.DB_PASSWORD || '',
+    database: e.DB_NAME,
+    charset: 'utf8mb4',
+    timezone: 'Z',
+    decimalNumbers: true,
+    waitForConnections: true,
+    connectionLimit: Number(e.DB_POOL || 5),
+    ssl: e.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+  });
+  _pool.pool.on('connection', c => c.query("SET time_zone = '+00:00'"));
+  return _pool;
 }
 
-function unwrap({ data, error }) {
-  if (error) throw new Error(`[DB] ${error.message}`);
-  return data;
-}
+const rows = async (sql, params, conn) => (await (conn || getPool()).query(sql, params))[0];
 
 function genQrHash(regId, seed) {
   return crypto.createHash('sha256').update(`${regId}-${seed}-${Date.now()}-${Math.random()}`).digest('hex').slice(0, 24);
 }
+
+// Accepts Date, ISO string or 'YYYY-MM-DD HH:MM:SS' (treated as UTC).
+const toDate = v => {
+  if (!v) return null;
+  if (v instanceof Date) return v;
+  const s = String(v);
+  return new Date(/[TZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s.replace(' ', 'T') + 'Z');
+};
+
+const iso = d => (d ? new Date(d).toISOString() : null);
 
 // ── Row mappers: snake_case DB → camelCase JS ──────────────────
 function attendeeRow(r) {
@@ -51,8 +89,8 @@ function attendeeRow(r) {
     qrHash:          r.qr_hash,
     checkedIn:       Boolean(r.checked_in),
     ciMode:          r.ci_mode || null,
-    ciAt:            r.ci_at ? new Date(r.ci_at).toISOString() : null,
-    createdAt:       r.created_at ? new Date(r.created_at).toISOString() : null,
+    ciAt:            iso(r.ci_at),
+    createdAt:       iso(r.created_at),
   };
 }
 
@@ -69,114 +107,96 @@ function registrationRow(r) {
     totalAmount:    Number(r.total_amount),
     paymentMethod:  r.payment_method,
     paid:           Boolean(r.paid),
-    paidAt:         r.paid_at ? new Date(r.paid_at).toISOString() : null,
+    paidAt:         iso(r.paid_at),
     billId:         r.bill_id || null,
     billUrl:        r.bill_url || null,
     receiptMime:      r.receipt_mime || null,
     receiptFilename:  r.receipt_filename || null,
-    hasReceipt:       Boolean(r.receipt_data),
+    hasReceipt:       Boolean(r.has_receipt),
     receiptStatus:  r.receipt_status || null,
     consentTnc:     Boolean(r.consent_tnc),
     consentPdpa:    Boolean(r.consent_pdpa),
-    registeredAt:   r.registered_at ? new Date(r.registered_at).toISOString() : null,
-    updatedAt:      r.updated_at ? new Date(r.updated_at).toISOString() : null,
+    registeredAt:   iso(r.registered_at),
+    updatedAt:      iso(r.updated_at),
   };
 }
 
-// ── CREATE: registration + attendees ────────────────────────────
-// PostgREST has no cross-table transaction; insert the registration first,
-// then the attendees, and delete the registration on failure to avoid orphans.
+// Never SELECT receipt_data in list queries (large base64); expose only whether one exists.
+const REG_COLS = `id, reg_mode, package_type, membership, tier_key, category_label, pax_count,
+  total_amount, payment_method, paid, paid_at, bill_id, bill_url, receipt_mime, receipt_filename,
+  (receipt_data IS NOT NULL) AS has_receipt, receipt_status, consent_tnc, consent_pdpa,
+  registered_at, updated_at`;
+
+// ── CREATE: registration + attendees (one transaction) ───────────
 async function createRegistration(reg, attendees) {
-  const db = getClient();
-
-  unwrap(await db.from('registrations').insert({
-    id: reg.id,
-    reg_mode: reg.regMode,
-    package_type: reg.packageType,
-    membership: reg.membership,
-    tier_key: reg.tierKey,
-    category_label: reg.categoryLabel,
-    pax_count: reg.paxCount,
-    total_amount: reg.totalAmount,
-    payment_method: reg.paymentMethod,
-    paid: reg.paid || false,
-    paid_at: reg.paidAt || null,
-    bill_id: reg.billId || null,
-    bill_url: reg.billUrl || null,
-    receipt_data: reg.receiptData || null,
-    receipt_mime: reg.receiptMime || null,
-    receipt_filename: reg.receiptFilename || null,
-    receipt_status: reg.receiptStatus || null,
-    consent_tnc: reg.consentTnc || false,
-    consent_pdpa: reg.consentPdpa || false,
-  }));
-
+  const conn = await getPool().getConnection();
   try {
-    const attendeeRows = attendees.map((a, i) => ({
-      registration_id: reg.id,
-      is_primary: i === 0,
-      title: a.title || '',
-      full_name: a.fullName,
-      nric_passport: a.nricPassport || null,
-      email: a.email,
-      phone_mobile: a.phoneMobile || null,
-      phone_office: a.phoneOffice || null,
-      institution: a.institution || null,
-      address_practice: a.addressPractice || null,
-      mdc_no: a.mdcNo || null,
-      food_preference: a.foodPreference || 'Non-vegetarian',
-      qr_hash: genQrHash(reg.id, i),
-      checked_in: false,
-    }));
-    unwrap(await db.from('attendees').insert(attendeeRows));
+    await conn.beginTransaction();
+    await conn.query(
+      `INSERT INTO ${REG} (id, reg_mode, package_type, membership, tier_key, category_label, pax_count,
+         total_amount, payment_method, paid, paid_at, bill_id, bill_url, receipt_data, receipt_mime,
+         receipt_filename, receipt_status, consent_tnc, consent_pdpa)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [reg.id, reg.regMode, reg.packageType, reg.membership, reg.tierKey, reg.categoryLabel, reg.paxCount,
+       reg.totalAmount, reg.paymentMethod, reg.paid ? 1 : 0, toDate(reg.paidAt),
+       reg.billId || null, reg.billUrl || null, reg.receiptData || null, reg.receiptMime || null,
+       reg.receiptFilename || null, reg.receiptStatus || null, reg.consentTnc ? 1 : 0, reg.consentPdpa ? 1 : 0]
+    );
+    for (let i = 0; i < attendees.length; i++) {
+      const a = attendees[i];
+      await conn.query(
+        `INSERT INTO ${ATT} (registration_id, is_primary, title, full_name, nric_passport, email, phone_mobile,
+           phone_office, institution, address_practice, mdc_no, food_preference, qr_hash, checked_in)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+        [reg.id, i === 0 ? 1 : 0, a.title || '', a.fullName, a.nricPassport || null, a.email,
+         a.phoneMobile || null, a.phoneOffice || null, a.institution || null, a.addressPractice || null,
+         a.mdcNo || null, a.foodPreference || 'Non-vegetarian', genQrHash(reg.id, i)]
+      );
+    }
+    await conn.commit();
   } catch (err) {
-    await db.from('registrations').delete().eq('id', reg.id);
-    throw err;
+    await conn.rollback().catch(() => {});
+    throw new Error(`[DB] ${err.message}`);
+  } finally {
+    conn.release();
   }
-
   return findRegistrationById(reg.id);
 }
 
 // ── FIND registration by id (with attendees) ────────────────────
+async function attendeesFor(ids) {
+  if (!ids.length) return {};
+  const list = await rows(`SELECT * FROM ${ATT} WHERE registration_id IN (?) ORDER BY id ASC`, [ids]);
+  const byReg = {};
+  list.forEach(a => { (byReg[a.registration_id] = byReg[a.registration_id] || []).push(attendeeRow(a)); });
+  return byReg;
+}
+
 async function findRegistrationById(id) {
-  const db = getClient();
-  const regs = unwrap(await db.from('registrations').select('*').eq('id', id).limit(1));
+  const regs = await rows(`SELECT ${REG_COLS} FROM ${REG} WHERE id = ? LIMIT 1`, [id]);
   if (!regs.length) return null;
-  const attendees = unwrap(
-    await db.from('attendees').select('*').eq('registration_id', id).order('id', { ascending: true })
-  );
-  return { ...registrationRow(regs[0]), attendees: attendees.map(attendeeRow) };
+  const by = await attendeesFor([id]);
+  return { ...registrationRow(regs[0]), attendees: by[id] || [] };
 }
 
 async function findRegistrationByBillId(billId) {
-  const db = getClient();
-  const regs = unwrap(await db.from('registrations').select('id').eq('bill_id', billId).limit(1));
-  if (!regs.length) return null;
-  return findRegistrationById(regs[0].id);
+  const regs = await rows(`SELECT id FROM ${REG} WHERE bill_id = ? LIMIT 1`, [billId]);
+  return regs.length ? findRegistrationById(regs[0].id) : null;
 }
 
 // ── FIND ALL registrations (with nested attendees) ───────────────
 async function findAllRegistrations(filter = {}) {
-  const db = getClient();
-  let q = db.from('registrations').select('*');
-  if (filter.paid          !== undefined) q = q.eq('paid', filter.paid);
-  if (filter.packageType   !== undefined) q = q.eq('package_type', filter.packageType);
-  if (filter.receiptStatus !== undefined) q = q.eq('receipt_status', filter.receiptStatus);
-  q = q.order('registered_at', { ascending: false });
-
-  const regs = unwrap(await q);
-  if (!regs.length) return [];
-
-  const ids = regs.map(r => r.id);
-  const attendees = unwrap(
-    await db.from('attendees').select('*').in('registration_id', ids).order('id', { ascending: true })
+  const where = [], params = [];
+  if (filter.paid          !== undefined) { where.push('paid = ?');           params.push(filter.paid ? 1 : 0); }
+  if (filter.packageType   !== undefined) { where.push('package_type = ?');   params.push(filter.packageType); }
+  if (filter.receiptStatus !== undefined) { where.push('receipt_status = ?'); params.push(filter.receiptStatus); }
+  const regs = await rows(
+    `SELECT ${REG_COLS} FROM ${REG}${where.length ? ' WHERE ' + where.join(' AND ') : ''} ORDER BY registered_at DESC`,
+    params
   );
-  const byReg = {};
-  attendees.forEach(a => {
-    (byReg[a.registration_id] = byReg[a.registration_id] || []).push(attendeeRow(a));
-  });
-
-  return regs.map(r => ({ ...registrationRow(r), attendees: byReg[r.id] || [] }));
+  if (!regs.length) return [];
+  const by = await attendeesFor(regs.map(r => r.id));
+  return regs.map(r => ({ ...registrationRow(r), attendees: by[r.id] || [] }));
 }
 
 // ── UPDATE registration ──────────────────────────────────────────
@@ -186,146 +206,128 @@ const REG_COL = {
 };
 
 async function updateRegistration(id, fields) {
-  const db = getClient();
-  const patch = { updated_at: new Date().toISOString() };
+  const sets = [], params = [];
   for (const [k, v] of Object.entries(fields)) {
     const col = REG_COL[k];
     if (!col) continue;
-    patch[col] = v;
+    sets.push(`${col} = ?`);
+    params.push(k === 'paid' ? (v ? 1 : 0) : (k === 'paidAt' ? toDate(v) : v));
   }
-  unwrap(await db.from('registrations').update(patch).eq('id', id));
+  if (sets.length) await rows(`UPDATE ${REG} SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);
   return findRegistrationById(id);
 }
 
 async function removeRegistration(id) {
-  const db = getClient();
-  const data = unwrap(await db.from('registrations').delete().eq('id', id).select('id'));
-  return data.length > 0;
+  const res = await rows(`DELETE FROM ${REG} WHERE id = ?`, [id]);   // attendees cascade via FK
+  return res.affectedRows > 0;
 }
 
-/** Fetch the raw receipt bytes for an admin download/preview — kept out of the normal row shape. */
+/** Raw receipt bytes for an admin download/preview — kept out of the normal row shape. */
 async function findReceiptData(id) {
-  const db = getClient();
-  const rows = unwrap(
-    await db.from('registrations').select('receipt_data, receipt_mime, receipt_filename').eq('id', id).limit(1)
-  );
-  if (!rows.length || !rows[0].receipt_data) return null;
-  return {
-    data:     rows[0].receipt_data,
-    mime:     rows[0].receipt_mime,
-    filename: rows[0].receipt_filename,
-  };
+  const r = await rows(`SELECT receipt_data, receipt_mime, receipt_filename FROM ${REG} WHERE id = ? LIMIT 1`, [id]);
+  if (!r.length || !r[0].receipt_data) return null;
+  return { data: r[0].receipt_data, mime: r[0].receipt_mime, filename: r[0].receipt_filename };
 }
 
 // ── ATTENDEE lookups ──────────────────────────────────────────────
 async function findAttendeeById(attendeeId) {
-  const db = getClient();
-  const rows = unwrap(await db.from('attendees').select('*').eq('id', attendeeId).limit(1));
-  return attendeeRow(rows[0]) || null;
+  const r = await rows(`SELECT * FROM ${ATT} WHERE id = ? LIMIT 1`, [attendeeId]);
+  return attendeeRow(r[0]) || null;
 }
 
 async function findAttendeeByQr(qrHash) {
-  const db = getClient();
-  const rows = unwrap(await db.from('attendees').select('*').eq('qr_hash', qrHash).limit(1));
-  return attendeeRow(rows[0]) || null;
+  const r = await rows(`SELECT * FROM ${ATT} WHERE qr_hash = ? LIMIT 1`, [qrHash]);
+  return attendeeRow(r[0]) || null;
 }
 
 async function searchAttendees(term) {
-  const db = getClient();
-  const like = `%${term}%`;
-  const rows = unwrap(
-    await db.from('attendees').select('*')
-      .or(`full_name.ilike.${like},nric_passport.ilike.${like},mdc_no.ilike.${like},registration_id.ilike.${like}`)
-      .limit(20)
+  const like = `%${String(term).replace(/[\\%_]/g, '\\$&')}%`;
+  const r = await rows(
+    `SELECT * FROM ${ATT}
+     WHERE full_name LIKE ? OR nric_passport LIKE ? OR mdc_no LIKE ? OR registration_id LIKE ?
+     LIMIT 20`,
+    [like, like, like, like]
   );
-  return rows.map(attendeeRow);
+  return r.map(attendeeRow);
 }
 
 async function checkinAttendee(attendeeId, mode) {
-  const db = getClient();
-  unwrap(
-    await db.from('attendees')
-      .update({ checked_in: true, ci_mode: mode || 'Manual', ci_at: new Date().toISOString() })
-      .eq('id', attendeeId)
-  );
+  await rows(`UPDATE ${ATT} SET checked_in = 1, ci_mode = ?, ci_at = UTC_TIMESTAMP() WHERE id = ?`,
+    [mode || 'Manual', attendeeId]);
   return findAttendeeById(attendeeId);
 }
 
 async function emailExists(email) {
-  const db = getClient();
-  const rows = unwrap(await db.from('attendees').select('id').eq('email', email.toLowerCase()).limit(1));
-  return rows.length > 0;
+  const r = await rows(`SELECT id FROM ${ATT} WHERE email = ? LIMIT 1`, [email.toLowerCase()]);
+  return r.length > 0;
 }
 
 async function nextId() {
-  const db = getClient();
-  const rows = unwrap(await db.from('registrations').select('id').ilike('id', 'MMID27-%'));
-  const max = rows.reduce((m, r) => {
-    const n = parseInt(String(r.id).split('-')[1], 10);
-    return Number.isFinite(n) && n > m ? n : m;
-  }, 1000);
-  return 'MMID27-' + (max + 1);
+  const r = await rows(
+    `SELECT COALESCE(MAX(CAST(SUBSTRING(id, 8) AS UNSIGNED)), 1000) AS m FROM ${REG} WHERE id LIKE 'MMID27-%'`
+  );
+  return 'MMID27-' + (Number(r[0].m) + 1);
 }
 
 // ── STATS (dashboard) ─────────────────────────────────────────
 async function getStats() {
-  const db = getClient();
   const capacity = parseInt(process.env.EVENT_CAPACITY || '100', 10);
-
-  const [
-    { count: totalRegistrations },
-    { count: totalAttendees },
-    paidRows,
-    { count: pending },
-    { count: checkedIn },
-    pkgRows,
-  ] = await Promise.all([
-    db.from('registrations').select('*', { count: 'exact', head: true }),
-    db.from('attendees').select('*', { count: 'exact', head: true }),
-    db.from('registrations').select('total_amount').eq('paid', true),
-    db.from('registrations').select('*', { count: 'exact', head: true }).eq('receipt_status', 'PENDING'),
-    db.from('attendees').select('*', { count: 'exact', head: true }).eq('checked_in', true),
-    db.from('registrations').select('package_type'),
+  const [[regs], [atts], pkg] = await Promise.all([
+    rows(`SELECT COUNT(*) AS total, SUM(paid = 1) AS paid,
+                 COALESCE(SUM(CASE WHEN paid = 1 THEN total_amount END), 0) AS revenue,
+                 SUM(receipt_status = 'PENDING') AS pending FROM ${REG}`),
+    rows(`SELECT COUNT(*) AS total, SUM(checked_in = 1) AS checked_in FROM ${ATT}`),
+    rows(`SELECT package_type, COUNT(*) AS n FROM ${REG} GROUP BY package_type`),
   ]);
-
-  const paid = unwrap(paidRows);
-  const revenue = paid.reduce((sum, r) => sum + Number(r.total_amount || 0), 0);
-
   const byPackage = {};
-  unwrap(pkgRows).forEach(p => {
-    byPackage[p.package_type] = (byPackage[p.package_type] || 0) + 1;
-  });
-
-  const attendeesTotal = totalAttendees || 0;
+  pkg.forEach(p => { byPackage[p.package_type] = Number(p.n); });
+  const totalAttendees = Number(atts.total || 0);
   return {
-    totalRegistrations: totalRegistrations || 0,
-    totalAttendees: attendeesTotal,
+    totalRegistrations: Number(regs.total || 0),
+    totalAttendees,
     capacity,
-    seatsLeft:   Math.max(0, capacity - attendeesTotal),
-    paid:        paid.length,
-    revenue,
-    pending:     pending || 0,
-    checkedIn:   checkedIn || 0,
+    seatsLeft:   Math.max(0, capacity - totalAttendees),
+    paid:        Number(regs.paid || 0),
+    revenue:     Number(regs.revenue || 0),
+    pending:     Number(regs.pending || 0),
+    checkedIn:   Number(atts.checked_in || 0),
     byPackage,
   };
 }
 
-// ── STARTUP TEST ──────────────────────────────────────────────
+// ── STARTUP TEST: connect + verify the live tables match what the app writes ──
+async function checkSchema() {
+  const problems = [];
+  for (const [table, cols] of Object.entries(REQUIRED_COLUMNS)) {
+    const name = table.replace(/`/g, '');
+    const live = await rows(
+      'SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', [name]);
+    if (!live.length) { problems.push(`table ${name} does not exist (run sql/schema.mariadb.sql)`); continue; }
+    const have = new Set(live.map(c => c.COLUMN_NAME));
+    const missing = cols.filter(c => !have.has(c));
+    if (missing.length) problems.push(`table ${name} is missing columns: ${missing.join(', ')}`);
+  }
+  return problems;
+}
+
 async function testConnection() {
   try {
-    const db = getClient();
-    const { error } = await db.from('registrations').select('id', { count: 'exact', head: true });
-    if (error) throw new Error(error.message);
-    console.log('[DB] ✓ Supabase connected');
+    await rows('SELECT 1');
+    const problems = await checkSchema();
+    if (problems.length) {
+      console.error('[DB] ✗ Connected, but schema does not match the app:\n  - ' + problems.join('\n  - '));
+      return false;
+    }
+    console.log(`[DB] ✓ MariaDB connected (${process.env.DB_NAME}: ${REG}, ${ATT})`);
     return true;
   } catch (err) {
-    console.error('[DB] ✗ Supabase connection failed:', err.message);
+    console.error('[DB] ✗ MariaDB connection failed:', err.message);
     return false;
   }
 }
 
 module.exports = {
-  getClient, testConnection,
+  getPool, testConnection, checkSchema,
   createRegistration, findRegistrationById, findRegistrationByBillId,
   findAllRegistrations, updateRegistration, removeRegistration, findReceiptData,
   findAttendeeById, findAttendeeByQr, searchAttendees, checkinAttendee,

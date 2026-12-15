@@ -1,3 +1,5 @@
+-- ⚠️  LEGACY (JSC 2026 flat layout). It DROPs `registrations`. Do NOT run it on
+--     maadxmapevents: the root app now uses sql/schema.mariadb.sql instead.
 -- ═══════════════════════════════════════════════════════════════
 -- MAAD JSC 2026 — MySQL Setup
 -- Paste this ENTIRE file into Plesk → phpMyAdmin → SQL → Go
