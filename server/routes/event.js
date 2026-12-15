@@ -8,6 +8,7 @@ const ev = require('../event-config');
 router.get('/', async (req, res) => {
   try {
     res.json({
+      path:     '/' + String(process.env.EVENT_CODE || '4821').trim(),
       name:     ev.name,
       shortName: ev.shortName,
       date:     ev.date,

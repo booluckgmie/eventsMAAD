@@ -1,561 +1,349 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-white text-slate-900">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MAAD Lecture 2027 — Operations Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
-    <script>
-        tailwind.config = { theme: { extend: { colors: {
-            brand: { 50:'#f0f6ff',100:'#e0edff',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',900:'#1e3a8a',950:'#0f172a' },
-            accent: { 500:'#06b6d4',600:'#0891b2' }
-        } } } }
-    </script>
-    <style>
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(15, 23, 42, 0.08); box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
-        .glass-card { background: rgba(248, 250, 252, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(15, 23, 42, 0.06); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>MAAD Lecture 2027 — Operations Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--maroon:#5a2239;--maroon-d:#451a2c;--rose:#a8566f;--blush:#f3e4e2;--blush2:#f0d6d8;--cream:#faf5f0;--ink:#2a2127;--mute:#6f5f66;--line:#e3cfd0;--ok:#2f6b4f;--okbg:#e4f1ea;--warn:#8a5a12;--warnbg:#fbf0d9;--err:#a3262f;--errbg:#fbe9ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'Lato',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.hide{display:none!important}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{display:flex;align-items:baseline;gap:12px}
+.logo b{font:400 32px 'Playfair Display',serif;color:var(--maroon);line-height:1}
+.logo span{font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--maroon)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid transparent;border-radius:11px;padding:9px 14px;font:700 12px 'Lato';letter-spacing:.04em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .15s}
+.btn-m{background:var(--maroon);color:#fff}.btn-m:hover{background:var(--maroon-d)}
+.btn-o{background:#fff;color:var(--maroon);border-color:var(--line)}.btn-o:hover{background:var(--blush)}
+.btn-ok{background:var(--ok);color:#fff}.btn-er{background:var(--errbg);color:var(--err);border-color:#e9b8bb}
+.btn-s{padding:5px 10px;font-size:11px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:wait}
+h1{font:400 clamp(30px,4vw,42px) 'Playfair Display',serif;color:var(--maroon);margin:0}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin:26px 0 20px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.m{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.m small{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.m .v{margin-top:6px;display:flex;align-items:baseline;gap:8px}
+.m .v b{font-size:30px;color:var(--maroon);font-weight:900}.m .v span{font-size:12.5px;color:var(--mute)}
+@media(max-width:820px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.bar input,.bar select{font:400 14px 'Lato';border:1.5px solid var(--line);background:var(--cream);border-radius:10px;padding:9px 12px;outline:none}
+.bar input{flex:1;min-width:220px}.bar input:focus,.bar select:focus{border-color:var(--maroon)}
+.tw{background:#fff;border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:880px;font-size:13.5px}
+th{background:var(--blush2);color:var(--maroon);text-align:left;padding:11px 14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#fdf9f6}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.sm{font-size:12px;color:var(--mute)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap;border:1px solid transparent}
+.p-PAID{background:var(--okbg);color:var(--ok);border-color:#b9d9c8}
+.p-PENDING{background:var(--warnbg);color:var(--warn);border-color:#ecd49c}
+.p-REJECTED{background:var(--errbg);color:var(--err);border-color:#e9b8bb}
+.p-AWAITING_PAYMENT{background:#eee9ea;color:var(--mute);border-color:#d9d0d2;cursor:pointer}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.legend{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:13px;color:var(--mute);max-width:720px}
+.legend b{color:var(--ink)}.legend li{margin:5px 0}.legend ul{margin:8px 0 0;padding-left:18px}
+.banner{margin-top:14px;padding:11px 16px;border-radius:12px;background:var(--warnbg);border:1px solid #ecd49c;color:var(--warn);font-size:13.5px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(42,20,32,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
+.ov.on{display:flex}
+.md{background:var(--cream);border-radius:22px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:24px}
+.md h3{margin:0;font:400 26px 'Playfair Display',serif;color:var(--maroon)}
+.md .mh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--mute)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;word-break:break-word}
+.att{display:grid;grid-template-columns:auto 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.att .qr{width:112px;height:112px;display:grid;place-items:center}
+.att h4{margin:0;font-size:16px;color:var(--maroon)}
+.rv{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:14px;padding:10px;text-align:center}
+.rv img{max-width:100%;max-height:340px;border-radius:8px}
+#toasts{position:fixed;bottom:20px;right:20px;z-index:70;display:grid;gap:8px}
+.t{background:#fff;border:1px solid var(--line);border-left:4px solid var(--maroon);border-radius:10px;padding:11px 16px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.t.e{border-left-color:var(--err)}.t.s{border-left-color:var(--ok)}
+</style>
 </head>
-<body class="h-full flex flex-col font-sans antialiased">
+<body>
+<div style="height:10px;background:var(--maroon)"></div>
+<header style="background:var(--cream);border-bottom:1px solid var(--line)">
+  <div class="wrap hd">
+    <div class="logo"><b>MAAD</b><span>Operations / Lecture 2027</span></div>
+    <div style="display:flex;gap:8px"><a class="btn btn-o btn-s" id="pubsite" href="/">Public site</a><button class="btn btn-o btn-s" id="signout">Sign out</button></div>
+  </div>
+</header>
 
-    <header class="sticky top-0 z-40 glass-panel border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-500 flex items-center justify-center text-white font-bold text-lg"><i class="fa-solid fa-chart-line"></i></div>
-                <div><span class="font-bold text-lg text-slate-900 tracking-tight">MAAD Events — Operations</span><span class="block text-xs text-slate-500 font-medium">MAAD Lecture 2027 Dashboard</span></div>
-            </div>
-            <button onclick="clearAdminKey()" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1 rounded border border-slate-200 hover:border-rose-900"><i class="fa-solid fa-right-from-bracket mr-1"></i>Sign out</button>
-        </div>
-    </header>
-
-    <main class="flex-1 overflow-y-auto py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6">
-
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-chart-line text-brand-400"></i> Registration Dashboard</h1>
-                <p class="text-xs text-slate-500">Review registrations, verify payment receipts, and manage delegate tickets.</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="exportToCSV()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-300"><i class="fa-solid fa-file-csv text-emerald-400"></i> Export CSV</button>
-                <button onclick="sendReminders()" class="px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-lg"><i class="fa-solid fa-bell"></i> Send Reminders</button>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="glass-card p-4 rounded-2xl border border-slate-200">
-                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Total Registered</span><span class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center text-xs"><i class="fa-solid fa-users"></i></span></div>
-                <div class="mt-2 flex items-baseline gap-2"><span id="metric-total-registrations" class="text-2xl font-bold text-slate-900">0</span><span id="metric-total-attendees" class="text-xs text-slate-500">(0 attendees)</span></div>
-            </div>
-            <div class="glass-card p-4 rounded-2xl border border-slate-200">
-                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Paid & Confirmed</span><span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-circle-check"></i></span></div>
-                <div class="mt-2 flex items-baseline gap-2"><span id="metric-paid-count" class="text-2xl font-bold text-emerald-400">0</span><span id="metric-total-revenue" class="text-xs text-slate-500">RM 0</span></div>
-            </div>
-            <div class="glass-card p-4 rounded-2xl border border-slate-200">
-                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Pending Verification</span><span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-700 flex items-center justify-center text-xs"><i class="fa-solid fa-clock"></i></span></div>
-                <div class="mt-2 flex items-baseline gap-2"><span id="metric-pending-count" class="text-2xl font-bold text-amber-700">0</span><span class="text-[10px] text-amber-700/80">Manual Receipt Uploads</span></div>
-            </div>
-            <div class="glass-card p-4 rounded-2xl border border-slate-200">
-                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Checked In Onsite</span><span class="w-8 h-8 rounded-lg bg-accent-500/20 text-accent-400 flex items-center justify-center text-xs"><i class="fa-solid fa-user-check"></i></span></div>
-                <div class="mt-2 flex items-baseline gap-2"><span id="metric-checkedin-count" class="text-2xl font-bold text-accent-400">0</span><span id="metric-checkin-pct" class="text-xs text-slate-500">(0%)</span></div>
-            </div>
-        </div>
-
-        <div class="glass-panel p-4 rounded-2xl border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-3">
-            <div class="relative w-full md:w-80">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-xs text-slate-400"></i>
-                <input type="text" id="dash-search" placeholder="Search Ref, Name, Email, NRIC, MDC..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 outline-none">
-            </div>
-            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-                <select id="dash-filter-status" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none">
-                    <option value="ALL">All Payment Statuses</option>
-                    <option value="PAID">Paid / Confirmed</option>
-                    <option value="PENDING">Pending Verification</option>
-                    <option value="REJECTED">Rejected</option>
-                    <option value="AWAITING_PAYMENT">Awaiting Payment (Billplz)</option>
-                </select>
-                <select id="dash-filter-package" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none">
-                    <option value="ALL">All Packages</option>
-                    <option value="LECTURE">Lecture</option>
-                    <option value="LECTURE_WORKSHOP">Lecture + Workshop</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="glass-panel rounded-2xl border border-slate-200 overflow-hidden shadow-xl">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-white/90 text-slate-500 font-semibold uppercase tracking-wider text-[10px] border-b border-slate-200">
-                        <tr>
-                            <th class="py-3.5 px-4">Ref ID / Date</th>
-                            <th class="py-3.5 px-4">Primary Delegate</th>
-                            <th class="py-3.5 px-4">Package</th>
-                            <th class="py-3.5 px-4">Pax</th>
-                            <th class="py-3.5 px-4">Amount</th>
-                            <th class="py-3.5 px-4">Method</th>
-                            <th class="py-3.5 px-4">Status</th>
-                            <th class="py-3.5 px-4 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="dashboard-table-body" class="divide-y divide-slate-200 font-mono"></tbody>
-                </table>
-            </div>
-            <div id="table-empty-state" class="hidden p-8 text-center text-slate-400 space-y-2">
-                <i class="fa-solid fa-folder-open text-3xl"></i><p class="text-xs">No registration records found matching the filters.</p>
-            </div>
-        </div>
-
-        <div class="glass-panel w-full max-w-xl p-4 rounded-2xl border border-slate-200 space-y-3">
-            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> Legend — Status & Actions</span>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold w-fit"><i class="fa-solid fa-check mr-1"></i>PAID</span>
-                <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/20 text-[10px] font-bold w-fit"><i class="fa-solid fa-clock mr-1"></i>VERIFY</span>
-                <span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold w-fit">REJECTED</span>
-                <span class="px-2 py-0.5 rounded bg-slate-700/50 text-slate-600 border border-slate-600 text-[10px] font-bold w-fit">AWAITING PAY</span>
-            </div>
-            <ul class="text-[11px] text-slate-500 space-y-1 font-sans">
-                <li><span class="font-semibold text-slate-700">PAID</span> — payment confirmed, tickets issued.</li>
-                <li><span class="font-semibold text-amber-700">VERIFY</span> — manual bank transfer receipt awaiting your review.</li>
-                <li><span class="font-semibold text-rose-400">REJECTED</span> — manual receipt was rejected.</li>
-                <li><span class="font-semibold text-slate-600">AWAITING PAY</span> — unpaid Billplz bill; click it to open the payment link in a new tab.</li>
-            </ul>
-            <div class="border-t border-slate-200 pt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-500 font-sans">
-                <span class="px-2 py-1 bg-brand-500/20 text-brand-300 rounded text-[11px] font-sans font-semibold border border-brand-500/30 w-fit">Verify</span>
-                <span><span class="font-semibold text-slate-700">Billplz payments only</span> — re-checks the bill status and issues tickets if paid. Usually automatic; only needed if a paid bill is stuck as AWAITING PAY.</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-500 font-sans">
-                <span class="px-2 py-1 bg-amber-500/20 text-amber-700 rounded text-[11px] font-sans font-semibold border border-amber-500/30 w-fit">Review</span>
-                <span><span class="font-semibold text-slate-700">Manual receipt uploads only</span> — opens the uploaded slip to Approve & Issue Tickets, or Reject.</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-500 font-sans">
-                <span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[11px] font-sans w-fit">Tickets</span>
-                <span>view delegates and issued QR tickets — always safe to click.</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-sans">
-                <span class="px-2 py-1 bg-rose-950/60 text-rose-300 rounded text-[11px] font-sans w-fit"><i class="fa-solid fa-trash"></i></span>
-                <span class="text-rose-500 font-semibold">permanently deletes the registration and all its attendees — cannot be undone.</span>
-            </div>
-        </div>
-
-        <!-- Site Usage (Vercel Web Analytics) -->
-        <div class="space-y-4">
-            <div>
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-chart-column text-accent-500"></i> Site Usage</h2>
-                <p class="text-xs text-slate-500">Visitor traffic to the public event page, via Vercel Web Analytics. Aggregate only — no visitor-level data.</p>
-            </div>
-            <div id="analytics-panel">
-                <div class="glass-panel p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">
-                    <i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Loading usage data…
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Receipt Review Modal -->
-    <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-panel max-w-lg w-full p-6 rounded-3xl border border-slate-300 space-y-5 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-file-invoice text-emerald-400"></i> Verify Payment Receipt</h3>
-                <button onclick="closeReceiptModal()" class="text-slate-500 hover:text-slate-900"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div id="receipt-modal-content" class="space-y-4 text-xs"></div>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-                <button onclick="verifyReceipt(false)" class="px-4 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold">Reject Receipt</button>
-                <button onclick="verifyReceipt(true)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg">Approve & Issue Tickets</button>
-            </div>
-        </div>
+<main class="wrap" style="padding-bottom:70px">
+  <div class="top">
+    <div>
+      <h1>Registration dashboard</h1>
+      <p class="sub">Review registrations, verify payment receipts, and manage delegate tickets. Saturday, 9 January 2027 · Wisma MDA, Petaling Jaya.</p>
     </div>
-
-    <!-- Attendees / Tickets Modal -->
-    <div id="modal-attendees" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-panel max-w-2xl w-full p-6 rounded-3xl border border-slate-300 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-id-badge text-brand-400"></i> Delegates & Tickets</h3>
-                <button onclick="closeAttendeesModal()" class="text-slate-500 hover:text-slate-900"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div id="attendees-modal-content" class="space-y-3 text-xs"></div>
-        </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-o" id="csv">Export CSV</button>
+      <button class="btn btn-m" id="remind">Send reminders</button>
     </div>
+  </div>
 
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+  <div class="metrics">
+    <div class="m"><small>Total registered</small><div class="v"><b id="m-total">0</b><span id="m-att">(0 attendees)</span></div></div>
+    <div class="m"><small>Paid &amp; confirmed</small><div class="v"><b id="m-paid" style="color:var(--ok)">0</b><span id="m-rev">RM 0</span></div></div>
+    <div class="m"><small>Pending verification</small><div class="v"><b id="m-pend" style="color:var(--warn)">0</b><span>Manual receipt uploads</span></div></div>
+    <div class="m"><small>Checked in onsite</small><div class="v"><b id="m-ci">0</b><span id="m-cipct">(0%)</span></div></div>
+  </div>
+  <div class="sm" style="margin-top:10px" id="seatline"></div>
 
-    <script>
-        let ADMIN_KEY = null;
-        let REGISTRATIONS = [];
-        let currentReceiptRegId = null;
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search ref, name, email, MDC no…">
+    <select id="fs"><option value="ALL">All payment statuses</option><option value="PAID">Paid / confirmed</option><option value="PENDING">Pending verification</option><option value="REJECTED">Rejected</option><option value="AWAITING_PAYMENT">Awaiting payment (Billplz)</option></select>
+    <select id="fp"><option value="ALL">All packages</option><option value="LECTURE">Lecture</option><option value="LECTURE_WORKSHOP">Lecture + Workshop</option></select>
+    <select id="fc"><option value="ALL">All categories</option><option value="UG_GAP">Undergrad / GAP</option><option value="PG_GDP">Postgrad / GDP</option><option value="MDSA">MDSA member</option></select>
+  </div>
 
-        window.addEventListener('DOMContentLoaded', async () => {
-            ADMIN_KEY = localStorage.getItem('mmid_admin_key');
-            if (!ADMIN_KEY) ADMIN_KEY = promptForKey();
-            await loadDashboard();
-            document.getElementById('dash-search').addEventListener('input', renderTable);
-            document.getElementById('dash-filter-status').addEventListener('change', renderTable);
-            document.getElementById('dash-filter-package').addEventListener('change', renderTable);
-            loadAnalytics();
-        });
+  <div class="tw">
+    <table>
+      <thead><tr><th>Ref ID / date</th><th>Delegate</th><th>Category / package</th><th>Amount</th><th>Method</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" class="empty hide">No registration records match the filters.</div>
+  </div>
 
-        function promptForKey() {
-            const key = prompt('Enter admin key:') || '';
-            localStorage.setItem('mmid_admin_key', key);
-            return key;
-        }
+  <div id="usage" class="hide" style="margin-top:22px">
+    <div class="metrics" id="usage-grid"></div>
+  </div>
 
-        function clearAdminKey() {
-            localStorage.removeItem('mmid_admin_key');
-            location.reload();
-        }
+  <div class="legend">
+    <b>Legend — status &amp; actions</b>
+    <ul>
+      <li><b>PAID</b> — payment confirmed, ticket emailed.</li>
+      <li><b>VERIFY</b> — manual bank-transfer slip awaiting your review.</li>
+      <li><b>REJECTED</b> — the slip was rejected.</li>
+      <li><b>AWAITING PAY</b> — unpaid Billplz bill; click the status to open the payment link.</li>
+      <li><b>Verify</b> (Billplz only) — re-checks the bill and issues tickets if paid; normally automatic.</li>
+      <li><b>Review</b> (manual only) — opens the uploaded slip to approve &amp; issue tickets, or reject.</li>
+      <li><b>Tickets</b> — view the delegate, QR ticket and check in at the door.</li>
+      <li><b>Delete</b> — permanently removes the registration and its attendees. Cannot be undone.</li>
+    </ul>
+  </div>
+</main>
 
-        async function api(path, opts = {}) {
-            const res = await fetch(path, {
-                ...opts,
-                headers: { ...(opts.headers || {}), 'x-admin-key': ADMIN_KEY },
-            });
-            if (res.status === 403) {
-                showToast('Invalid admin key', 'error');
-                localStorage.removeItem('mmid_admin_key');
-                ADMIN_KEY = promptForKey();
-                return api(path, opts);
-            }
-            return res;
-        }
+<div class="ov" id="ov-rc"><div class="md">
+  <div class="mh"><h3>Verify payment receipt</h3><button class="x" data-close="ov-rc" aria-label="Close">×</button></div>
+  <div id="rc-body"></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
+    <button class="btn btn-er" id="rc-no">Reject receipt</button><button class="btn btn-ok" id="rc-yes">Approve &amp; issue tickets</button>
+  </div>
+</div></div>
 
-        async function loadDashboard() {
-            try {
-                const res = await api('/api/participants');
-                const data = await res.json();
-                REGISTRATIONS = data.data || [];
-                updateMetrics(data.stats);
-                renderTable();
-            } catch (e) {
-                showToast('Failed to load dashboard data', 'error');
-            }
-        }
+<div class="ov" id="ov-tk"><div class="md" style="max-width:720px">
+  <div class="mh"><h3>Delegates &amp; tickets</h3><button class="x" data-close="ov-tk" aria-label="Close">×</button></div>
+  <div id="tk-body"></div>
+</div></div>
 
-        function updateMetrics(stats) {
-            document.getElementById('metric-total-registrations').textContent = stats.totalRegistrations;
-            document.getElementById('metric-total-attendees').textContent = `(${stats.totalAttendees} attendees)`;
-            document.getElementById('metric-paid-count').textContent = stats.paid;
-            document.getElementById('metric-total-revenue').textContent = `RM ${stats.revenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-            document.getElementById('metric-pending-count').textContent = stats.pending;
-            document.getElementById('metric-checkedin-count').textContent = stats.checkedIn;
-            const pct = stats.totalAttendees ? Math.round((stats.checkedIn / stats.totalAttendees) * 100) : 0;
-            document.getElementById('metric-checkin-pct').textContent = `(${pct}%)`;
-        }
+<div id="toasts"></div>
 
-        function deriveStatus(reg) {
-            if (reg.paid) return 'PAID';
-            if (reg.paymentMethod === 'MANUAL_RECEIPT') return reg.receiptStatus || 'PENDING';
-            return 'AWAITING_PAYMENT';
-        }
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PKG={LECTURE:'Lecture',LECTURE_WORKSHOP:'Lecture + Workshop'};
+const CAT={UG_GAP:'Undergrad / GAP',PG_GDP:'Postgrad / GDP',MDSA:'MDSA member'};
+const ST={PAID:'PAID',PENDING:'VERIFY',REJECTED:'REJECTED',AWAITING_PAYMENT:'AWAITING PAY'};
+const fmtDate=s=>s?new Date(s).toLocaleString('en-MY',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const rm=n=>'RM '+Number(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
 
-        function statusBadge(status, billUrl) {
-            if (status === 'AWAITING_PAYMENT') {
-                const classes = 'px-2 py-0.5 rounded bg-slate-700/50 text-slate-600 border border-slate-600 text-[10px] font-bold';
-                return billUrl
-                    ? `<a href="${billUrl}" target="_blank" rel="noopener" class="${classes} hover:bg-slate-700/70 hover:text-slate-900 inline-flex items-center gap-1">AWAITING PAY <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>`
-                    : `<span class="${classes}">AWAITING PAY</span>`;
-            }
-            const map = {
-                PAID:     '<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>PAID</span>',
-                PENDING:  '<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/20 text-[10px] font-bold"><i class="fa-solid fa-clock mr-1"></i>VERIFY</span>',
-                REJECTED: '<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold">REJECTED</span>',
-            };
-            return map[status] || status;
-        }
+let KEY=null,REGS=[],STATS=null,curReg=null;
+const store={get(){try{return localStorage.getItem('maad_admin_key')}catch(e){return null}},set(v){try{localStorage.setItem('maad_admin_key',v)}catch(e){}},del(){try{localStorage.removeItem('maad_admin_key')}catch(e){}}};
+function toast(msg,type){const d=document.createElement('div');d.className='t '+(type==='error'?'e':type==='success'?'s':'');d.textContent=msg;$('toasts').append(d);setTimeout(()=>d.remove(),3800)}
+const statusOf=r=>r.paid?'PAID':r.paymentMethod==='MANUAL_RECEIPT'?(r.receiptStatus||'PENDING'):'AWAITING_PAYMENT';
 
-        function renderTable() {
-            const tbody = document.getElementById('dashboard-table-body');
-            const emptyState = document.getElementById('table-empty-state');
-            const searchTerm = document.getElementById('dash-search').value.toLowerCase();
-            const filterStatus = document.getElementById('dash-filter-status').value;
-            const filterPkg = document.getElementById('dash-filter-package').value;
+async function api(path,opts={}){
+  const res=await fetch(path,{...opts,headers:{...(opts.headers||{}),'x-admin-key':KEY,...(opts.body?{'Content-Type':'application/json'}:{})}});
+  if(res.status===403){store.del();KEY=null;throw Object.assign(new Error('Wrong admin key'),{auth:true})}
+  return res;
+}
+function askKey(){const k=prompt('Enter admin key:');return k?k.trim():null}
 
-            const filtered = REGISTRATIONS.filter(reg => {
-                const status = deriveStatus(reg);
-                if (filterStatus !== 'ALL' && status !== filterStatus) return false;
-                if (filterPkg !== 'ALL' && reg.packageType !== filterPkg) return false;
-                if (searchTerm) {
-                    const hay = [reg.id, ...reg.attendees.flatMap(a => [a.fullName, a.email, a.nricPassport, a.mdcNo])]
-                        .filter(Boolean).join(' ').toLowerCase();
-                    if (!hay.includes(searchTerm)) return false;
-                }
-                return true;
-            });
+async function load(){
+  try{
+    const res=await api('/api/participants');const d=await res.json();
+    if(!res.ok)throw new Error(d.error||'Failed to load');
+    REGS=(d.data||[]).map(r=>({...r,status:statusOf(r)}));STATS=d.stats;
+  }catch(e){
+    if(e.auth){toast('Wrong admin key.','error');KEY=askKey();if(KEY){store.set(KEY);return load()}return}
+    toast(e.message,'error');return;
+  }
+  render();
+}
 
-            tbody.innerHTML = '';
-            emptyState.classList.toggle('hidden', filtered.length > 0);
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),fs=$('fs').value,fp=$('fp').value,fc=$('fc').value;
+  return REGS.filter(r=>{
+    if(fs!=='ALL'&&r.status!==fs)return false;
+    if(fp!=='ALL'&&r.packageType!==fp)return false;
+    if(fc!=='ALL'&&r.category!==fc)return false;
+    if(!q)return true;
+    return r.id.toLowerCase().includes(q)||r.attendees.some(a=>[a.fullName,a.email,a.mdcNo,a.phoneMobile].some(v=>String(v||'').toLowerCase().includes(q)));
+  });
+}
+function metrics(){
+  const s=STATS||{};
+  $('m-total').textContent=s.totalRegistrations??0;$('m-att').textContent='('+(s.totalAttendees??0)+' attendees)';
+  $('m-paid').textContent=s.paid??0;$('m-rev').textContent=rm(s.revenue??0);
+  $('m-pend').textContent=s.pending??0;
+  $('m-ci').textContent=s.checkedIn??0;$('m-cipct').textContent='('+(s.totalAttendees?Math.round(s.checkedIn/s.totalAttendees*100):0)+'%)';
+  $('seatline').textContent='Workshop seats held: '+(s.workshopTaken??0)+' of '+(s.workshopCap??10)+' (paid, awaiting slip review, or an unpaid online bill under 60 minutes old). Event seats left: '+(s.seatsLeft??'—')+'.';
+}
+function render(){
+  metrics();
+  const list=filtered(),tb=$('rows');
+  $('empty').classList.toggle('hide',list.length>0);
+  tb.innerHTML=list.map(r=>{
+    const a=r.attendees.find(x=>x.isPrimary)||r.attendees[0]||{};
+    const verify=r.status==='AWAITING_PAYMENT'?`<button class="btn btn-o btn-s" data-a="verify" data-id="${esc(r.id)}">Verify</button>`:'';
+    const review=r.paymentMethod==='MANUAL_RECEIPT'&&r.hasReceipt&&r.status!=='PAID'?`<button class="btn btn-m btn-s" data-a="review" data-id="${esc(r.id)}">Review</button>`:'';
+    const pill=r.status==='AWAITING_PAYMENT'&&r.billUrl?`<a class="pill p-${r.status}" href="${esc(r.billUrl)}" target="_blank" rel="noopener">${ST[r.status]}</a>`:`<span class="pill p-${r.status}">${ST[r.status]}</span>`;
+    return `<tr>
+      <td><div class="mono"><b>${esc(r.id)}</b></div><div class="sm">${esc(fmtDate(r.registeredAt))}</div></td>
+      <td><b>${esc(a.title)} ${esc(a.fullName)}</b><div class="sm">${esc(a.email)}</div><div class="sm">${esc(a.phoneMobile||'')}${a.mdcNo?' · '+esc(a.mdcNo):''}</div></td>
+      <td>${esc(CAT[r.category]||r.category)}<div class="sm">${esc(PKG[r.packageType]||r.packageType)} · ${r.membership==='MAAD_MEMBER'?'MAAD member':'Non-member'}</div></td>
+      <td><b>${rm(r.totalAmount)}</b></td>
+      <td class="sm">${r.paymentMethod==='BILLPLZ'?'Billplz':'Bank transfer'}</td>
+      <td>${pill}</td>
+      <td><div class="acts">${verify}${review}<button class="btn btn-o btn-s" data-a="tickets" data-id="${esc(r.id)}">Tickets</button><button class="btn btn-er btn-s" data-a="del" data-id="${esc(r.id)}" aria-label="Delete ${esc(r.id)}">Delete</button></div></td>
+    </tr>`}).join('');
+}
+['q','fs','fp','fc'].forEach(i=>$(i).addEventListener(i==='q'?'input':'change',render));
 
-            filtered.forEach(reg => {
-                const primary = reg.attendees.find(a => a.isPrimary) || reg.attendees[0] || {};
-                const status = deriveStatus(reg);
-                const dateStr = new Date(reg.registeredAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-                const methodBadge = reg.paymentMethod === 'BILLPLZ'
-                    ? '<span class="text-brand-400"><i class="fa-solid fa-credit-card"></i> Billplz</span>'
-                    : '<span class="text-emerald-400"><i class="fa-solid fa-file-invoice"></i> Slip Upload</span>';
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const r=REGS.find(x=>x.id===b.dataset.id);if(!r)return;
+  ({verify:()=>verify(r,b),review:()=>openReceipt(r),tickets:()=>openTickets(r),del:()=>del(r)})[b.dataset.a]();
+});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).classList.remove('on')));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
 
-                let actions = `<button onclick="openAttendeesModal('${reg.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[11px] font-sans">Tickets</button>`;
-                if (status === 'PENDING') {
-                    actions = `<button onclick="openReceiptModal('${reg.id}')" class="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 rounded text-[11px] font-sans font-semibold border border-amber-500/30 mr-1">Review</button>` + actions;
-                }
-                if (status === 'AWAITING_PAYMENT') {
-                    actions = `<button onclick="verifyBillplzPayment('${reg.id}')" class="px-2 py-1 bg-brand-500/20 hover:bg-brand-500/30 text-brand-300 rounded text-[11px] font-sans font-semibold border border-brand-500/30 mr-1">Verify</button>` + actions;
-                }
-                actions += `<button onclick="deleteRegistration('${reg.id}')" class="px-2 py-1 bg-rose-950/60 hover:bg-rose-900 text-rose-300 rounded text-[11px] font-sans ml-1"><i class="fa-solid fa-trash"></i></button>`;
+async function verify(r,btn){
+  btn.disabled=true;
+  try{
+    const res=await api('/api/participants/'+encodeURIComponent(r.id)+'/verify-payment');const d=await res.json();
+    if(!res.ok)throw new Error(d.error||'Verify failed');
+    toast(d.message,d.status==='confirmed'||d.status==='paid'?'success':'');
+    await load();
+  }catch(e){toast(e.message,'error')}finally{btn.disabled=false}
+}
 
-                tbody.insertAdjacentHTML('beforeend', `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-3 px-4"><span class="font-bold text-slate-900 block">${reg.id}</span><span class="text-[10px] text-slate-400">${dateStr}</span></td>
-                        <td class="py-3 px-4 font-sans"><span class="font-semibold text-slate-700 block">${primary.fullName || '—'}</span><span class="text-[10px] text-slate-500 font-mono">${primary.email || ''} • ${primary.mdcNo || 'N/A'}</span></td>
-                        <td class="py-3 px-4 font-sans text-xs"><span class="text-slate-600 block">${reg.packageType === 'LECTURE_WORKSHOP' ? 'Lecture + Workshop' : 'Lecture'}</span><span class="text-[10px] text-slate-400">${reg.categoryLabel}</span></td>
-                        <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">${reg.membership === 'MAAD_MEMBER' ? 'MAAD member' : 'Non-member'}</span></td>
-                        <td class="py-3 px-4 font-bold text-slate-900">RM ${reg.totalAmount.toFixed(2)}</td>
-                        <td class="py-3 px-4 text-xs font-sans">${methodBadge}</td>
-                        <td class="py-3 px-4">${statusBadge(status, reg.billUrl)}</td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap">${actions}</td>
-                    </tr>`);
-            });
-        }
+async function openReceipt(r){
+  curReg=r;const a=r.attendees[0]||{};
+  $('rc-body').innerHTML=`<dl class="kv"><dt>Reference</dt><dd class="mono">${esc(r.id)}</dd><dt>Delegate</dt><dd>${esc(a.title)} ${esc(a.fullName)}</dd><dt>Package</dt><dd>${esc(PKG[r.packageType])} · ${esc(CAT[r.category])}</dd><dt>Amount to match</dt><dd>${rm(r.totalAmount)}</dd><dt>Contact</dt><dd>${esc(a.email)} (${esc(a.phoneMobile||'n/a')})</dd></dl><div class="rv" id="rc-view"><span class="sm">Loading slip…</span></div>`;
+  $('ov-rc').classList.add('on');
+  try{
+    const res=await api('/api/participants/'+encodeURIComponent(r.id)+'/receipt');
+    if(!res.ok)throw new Error('No slip');
+    const blob=await res.blob(),url=URL.createObjectURL(blob);
+    $('rc-view').innerHTML=blob.type==='application/pdf'?`<a class="btn btn-o" href="${url}" target="_blank" rel="noopener">Open PDF slip</a>`:`<img src="${url}" alt="Payment slip"><div style="margin-top:8px"><a class="btn btn-o btn-s" href="${url}" target="_blank" rel="noopener">Open full size</a></div>`;
+  }catch(e){$('rc-view').innerHTML='<span class="sm">Could not load the slip.</span>'}
+}
+async function review(approved){
+  if(!curReg)return;const btns=[$('rc-yes'),$('rc-no')];btns.forEach(b=>b.disabled=true);
+  try{
+    const res=await api('/api/participants/'+encodeURIComponent(curReg.id)+'/receipt',{method:'PATCH',body:JSON.stringify({approved})});
+    const d=await res.json();if(!res.ok)throw new Error(d.error||'Failed');
+    toast(approved?'Approved — ticket emailed.':'Receipt rejected.','success');
+    $('ov-rc').classList.remove('on');await load();
+  }catch(e){toast(e.message,'error')}finally{btns.forEach(b=>b.disabled=false)}
+}
+$('rc-yes').addEventListener('click',()=>review(true));
+$('rc-no').addEventListener('click',()=>{if(confirm('Reject this payment receipt?'))review(false)});
 
-        function openReceiptModal(regId) {
-            currentReceiptRegId = regId;
-            const reg = REGISTRATIONS.find(r => r.id === regId);
-            const primary = reg.attendees.find(a => a.isPrimary) || reg.attendees[0];
-            document.getElementById('receipt-modal-content').innerHTML = `
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
-                    <div class="flex justify-between font-bold"><span class="text-slate-900">${reg.id} - ${primary.fullName}</span><span class="text-emerald-400">RM ${reg.totalAmount.toFixed(2)}</span></div>
-                    <div class="text-slate-500 text-[11px] space-y-1">
-                        <div>Package: <strong class="text-slate-700">${reg.categoryLabel}</strong></div>
-                        <div>Email / Phone: <strong class="text-slate-700">${primary.email} (${primary.phoneMobile || 'N/A'})</strong></div>
-                        <div>Pax: <strong class="text-slate-700">${reg.paxCount}</strong></div>
-                    </div>
-                </div>
-                <div class="space-y-1">
-                    <span class="text-slate-500 font-semibold block">Uploaded Receipt:</span>
-                    <a href="/api/participants/${reg.id}/receipt?key=${encodeURIComponent(ADMIN_KEY)}" target="_blank" class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between hover:border-brand-500 transition-colors">
-                        <div class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-rose-400 text-xl"></i><span class="font-mono text-slate-600 text-xs">${reg.receiptFilename || 'receipt'}</span></div>
-                        <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded">Open ↗</span>
-                    </a>
-                </div>`;
-            document.getElementById('modal-receipt').classList.remove('hidden');
-        }
+function openTickets(r){
+  curReg=r;
+  $('tk-body').innerHTML=`<p class="sm" style="margin:0 0 12px"><b class="mono">${esc(r.id)}</b> · ${esc(PKG[r.packageType])} · <span class="pill p-${r.status}">${esc(ST[r.status])}</span></p>`+
+    r.attendees.map(a=>`<div class="att"><div class="qr" id="qr-${a.id}"></div><div>
+      <h4>${esc(a.title)} ${esc(a.fullName)}${a.isPrimary?' <span class="sm">(primary)</span>':''}</h4>
+      <div class="sm">${esc(a.email)}${a.phoneMobile?' · '+esc(a.phoneMobile):''}</div>
+      <div class="sm">${esc(a.foodPreference)}${a.mdcNo?' · MDC '+esc(a.mdcNo):''}${a.institution?' · '+esc(a.institution):''}</div>
+      <div class="sm mono" style="margin-top:4px">${esc(a.qrHash)}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        ${a.checkedIn?'<span class="pill p-PAID">✓ CHECKED IN'+(a.ciMode?' · '+esc(a.ciMode):'')+'</span>':`<button class="btn btn-o btn-s" data-ci="${a.id}" ${r.paid?'':'disabled title="Only available once paid"'}>Check in</button>`}
+        <button class="btn btn-o btn-s" data-rs="${a.id}" ${r.paid?'':'disabled title="Only available once paid"'}>Resend ticket</button>
+      </div></div></div>`).join('');
+  $('ov-tk').classList.add('on');
+  r.attendees.forEach(a=>{const el=$('qr-'+a.id);if(el&&window.QRCode)new QRCode(el,{text:JSON.stringify({qr:a.qrHash,id:r.id,name:a.fullName,event:'MAAD2027',v:1}),width:104,height:104,colorDark:'#5a2239',colorLight:'#ffffff'})});
+}
+$('tk-body').addEventListener('click',async e=>{
+  const ci=e.target.closest('[data-ci]'),rs=e.target.closest('[data-rs]');
+  if(ci&&!ci.disabled){
+    ci.disabled=true;
+    try{
+      const res=await api('/api/participants/attendee/'+encodeURIComponent(ci.dataset.ci)+'/checkin',{method:'PATCH',body:JSON.stringify({mode:'Admin Override'})});
+      const d=await res.json();if(!res.ok)throw new Error(d.error||'Failed');
+      toast('Checked in.','success');await load();openTickets(REGS.find(x=>x.id===curReg.id));
+    }catch(err){toast(err.message,'error');ci.disabled=false}
+  }
+  if(rs&&!rs.disabled){
+    rs.disabled=true;
+    try{
+      const res=await api('/api/participants/resend-ticket/'+encodeURIComponent(rs.dataset.rs),{method:'POST'});const d=await res.json();
+      if(!res.ok)throw new Error(d.error||'Failed');toast('Ticket emailed.','success');
+    }catch(err){toast(err.message,'error')}finally{rs.disabled=false}
+  }
+});
 
-        function closeReceiptModal() {
-            document.getElementById('modal-receipt').classList.add('hidden');
-            currentReceiptRegId = null;
-        }
+async function del(r){
+  if(!confirm(`Permanently delete ${r.id} and all its attendees? This cannot be undone.`))return;
+  try{
+    const res=await api('/api/participants/'+encodeURIComponent(r.id),{method:'DELETE'});const d=await res.json();
+    if(!res.ok)throw new Error(d.error||'Failed');
+    toast('Registration deleted.','success');await load();
+  }catch(e){toast(e.message,'error')}
+}
 
-        async function verifyReceipt(approved) {
-            if (!currentReceiptRegId) return;
-            try {
-                const res = await api(`/api/participants/${currentReceiptRegId}/receipt`, {
-                    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ approved }),
-                });
-                if (!res.ok) throw new Error((await res.json()).error);
-                showToast(approved ? 'Receipt approved — tickets queued for sending.' : 'Receipt rejected.', approved ? 'success' : 'info');
-                closeReceiptModal();
-                await loadDashboard();
-            } catch (e) { showToast(e.message, 'error'); }
-        }
+$('remind').addEventListener('click',async()=>{
+  if(!confirm('Email a payment reminder to every unpaid registration (Billplz bills and slips awaiting review)?'))return;
+  const b=$('remind');b.disabled=true;
+  try{
+    const res=await api('/api/participants/remind',{method:'POST'});const d=await res.json();
+    if(!res.ok)throw new Error(d.error||'Failed');toast('Reminders sent: '+d.sent+' of '+d.total,'success');
+  }catch(e){toast(e.message,'error')}finally{b.disabled=false}
+});
 
-        async function verifyBillplzPayment(regId) {
-            try {
-                const res = await api(`/api/participants/${regId}/verify-payment`);
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error);
-                showToast(data.message, data.status === 'confirmed' || data.status === 'paid' ? 'success' : 'info');
-                await loadDashboard();
-            } catch (e) { showToast(e.message, 'error'); }
-        }
+// CSV (guards against spreadsheet formula injection)
+$('csv').addEventListener('click',()=>{
+  const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const head=['Ref','Registered at','Status','Category','Package','Membership','Amount (RM)','Payment method','Title','Full name','Email','Mobile','Office phone','Institution','MDC no','Food','Address','Checked in'];
+  const lines=[head.map(cell).join(',')];
+  filtered().forEach(r=>r.attendees.forEach(a=>lines.push([r.id,r.registeredAt,r.status,CAT[r.category],PKG[r.packageType],r.membership,r.totalAmount,r.paymentMethod,a.title,a.fullName,a.email,a.phoneMobile,a.phoneOffice,a.institution,a.mdcNo,a.foodPreference,a.addressPractice,a.checkedIn?'YES':'NO'].map(cell).join(','))));
+  const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='maad-2027-registrations.csv';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
 
-        function openAttendeesModal(regId) {
-            const reg = REGISTRATIONS.find(r => r.id === regId);
-            const rows = reg.attendees.map(a => `
-                <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-3">
-                    <div>
-                        <span class="font-bold text-slate-900 block">${a.title || ''} ${a.fullName}</span>
-                        <span class="text-[10px] text-slate-500 font-mono">${a.email}${a.nricPassport ? ' • ' + a.nricPassport : ''}</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        ${a.checkedIn
-                            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">CHECKED IN</span>'
-                            : '<span class="px-2 py-0.5 rounded bg-slate-700/50 text-slate-600 text-[10px]">NOT IN</span>'}
-                        <button onclick="resendTicket(${a.id})" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[11px] font-sans" ${reg.paid ? '' : 'disabled title="Not paid yet"'}>Resend</button>
-                    </div>
-                </div>`).join('');
-            document.getElementById('attendees-modal-content').innerHTML = rows;
-            document.getElementById('modal-attendees').classList.remove('hidden');
-        }
+$('signout').addEventListener('click',()=>{store.del();KEY=null;location.reload()});
 
-        function closeAttendeesModal() {
-            document.getElementById('modal-attendees').classList.add('hidden');
-        }
+// Site usage (only shown when Vercel Web Analytics is connected)
+async function loadUsage(){
+  try{
+    const res=await api('/api/analytics');const d=await res.json();
+    if(!d.connected)return;
+    $('usage-grid').innerHTML=[['Page views',d.totals.views],['Visitors',d.totals.visitors],['Period',d.days+' days']].map(([k,v])=>`<div class="m"><small>${k}</small><div class="v"><b>${esc(typeof v==='number'?v.toLocaleString('en-US'):v)}</b></div></div>`).join('');
+    $('usage').classList.remove('hide');
+  }catch(e){}
+}
 
-        async function resendTicket(attendeeId) {
-            try {
-                const res = await api(`/api/participants/resend-ticket/${attendeeId}`, { method: 'POST' });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error);
-                showToast('Ticket resent to ' + data.email, 'success');
-            } catch (e) { showToast(e.message, 'error'); }
-        }
-
-        async function deleteRegistration(regId) {
-            if (!confirm(`Delete registration ${regId}? This cannot be undone.`)) return;
-            try {
-                const res = await api(`/api/participants/${regId}`, { method: 'DELETE' });
-                if (!res.ok) throw new Error((await res.json()).error);
-                showToast('Registration deleted', 'info');
-                await loadDashboard();
-            } catch (e) { showToast(e.message, 'error'); }
-        }
-
-        async function sendReminders() {
-            if (!confirm('Send payment reminders to all unpaid/pending registrations?')) return;
-            try {
-                const res = await api('/api/participants/remind', { method: 'POST' });
-                const data = await res.json();
-                showToast(`Reminders sent: ${data.sent}/${data.total}`, 'success');
-            } catch (e) { showToast(e.message, 'error'); }
-        }
-
-        function exportToCSV() {
-            let csv = 'Registration_ID,Full_Name,NRIC_Passport,Email,Mobile,MDC_No,Package,Pax,Amount,Payment_Method,Payment_Status,Checked_In\n';
-            REGISTRATIONS.forEach(reg => {
-                const status = deriveStatus(reg);
-                reg.attendees.forEach(a => {
-                    csv += `"${reg.id}","${a.fullName}","${a.nricPassport || ''}","${a.email}","${a.phoneMobile || ''}","${a.mdcNo || ''}","${reg.packageType}",${reg.paxCount},${reg.totalAmount},"${reg.paymentMethod}","${status}","${a.checkedIn ? 'YES' : 'NO'}"\n`;
-                });
-            });
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `MAAD2027_Delegates_${Date.now()}.csv`;
-            a.click();
-            showToast('CSV exported', 'success');
-        }
-
-        // ── Site Usage (Vercel Web Analytics) ──────────────────────────
-        const ANALYTICS_REASONS = {
-            no_token: 'Analytics access token is not configured.',
-            no_project: 'Analytics project ID is not configured.',
-            api_error: 'Could not reach the Vercel Analytics API.',
-        };
-
-        async function loadAnalytics() {
-            const panel = document.getElementById('analytics-panel');
-            try {
-                const res = await api('/api/analytics');
-                const data = await res.json();
-                if (!data.connected) return renderAnalyticsDisconnected(panel, data);
-                renderAnalyticsConnected(panel, data);
-            } catch (e) {
-                renderAnalyticsDisconnected(panel, { reason: 'api_error', detail: e.message });
-            }
-        }
-
-        function renderAnalyticsDisconnected(panel, data) {
-            const message = ANALYTICS_REASONS[data.reason] || 'Web Analytics is not connected yet.';
-            panel.innerHTML = `
-                <div class="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
-                    <div class="flex items-start gap-3">
-                        <span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></span>
-                        <div>
-                            <p class="text-sm font-semibold text-slate-800">${message}</p>
-                            ${data.detail ? `<p class="text-[11px] text-slate-400 font-mono mt-0.5">${data.detail}</p>` : ''}
-                        </div>
-                    </div>
-                    <div class="border-t border-slate-200 pt-4">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">Setup steps</span>
-                        <ol class="text-[11px] text-slate-600 space-y-1.5 list-decimal list-inside font-sans">
-                            <li>Turn on Web Analytics in the Vercel dashboard → <strong>Analytics</strong> tab → <strong>Enable</strong>.</li>
-                            <li>Add a <code class="px-1 py-0.5 bg-slate-100 rounded text-[10px]">VERCEL_ANALYTICS_TOKEN</code> environment variable (a Vercel access token that can read this project).</li>
-                            <li>Redeploy the project.</li>
-                        </ol>
-                    </div>
-                </div>`;
-        }
-
-        function renderAnalyticsConnected(panel, data) {
-            const fmt = n => n.toLocaleString('en-US');
-            const maxViews = Math.max(1, ...data.daily.map(d => d.views));
-            const barWidth = 6, gap = 2;
-            const chartW = data.daily.length * (barWidth + gap);
-            const chartH = 60;
-            const bars = data.daily.map((d, i) => {
-                const h = Math.max(1, Math.round((d.views / maxViews) * (chartH - 4)));
-                return `<rect x="${i * (barWidth + gap)}" y="${chartH - h}" width="${barWidth}" height="${h}" rx="1.5" fill="#3b82f6" opacity="0.85"><title>${d.key}: ${d.views} views</title></rect>`;
-            }).join('');
-
-            const rankList = (rows, icon) => {
-                if (!rows || !rows.length) return '<p class="text-[11px] text-slate-400 py-2">No data yet.</p>';
-                const max = Math.max(1, ...rows.map(r => r.views));
-                return rows.slice(0, 6).map(r => `
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="text-slate-600 font-sans truncate max-w-[70%]" title="${r.key}"><i class="fa-solid ${icon} text-slate-400 mr-1"></i>${r.key}</span>
-                            <span class="text-slate-900 font-semibold">${fmt(r.views)}</span>
-                        </div>
-                        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-accent-500 rounded-full" style="width:${Math.max(4, Math.round((r.views / max) * 100))}%"></div></div>
-                    </div>`).join('');
-            };
-
-            panel.innerHTML = `
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                    <div class="glass-card p-4 rounded-2xl border border-slate-200">
-                        <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Page Views</span><span class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></span></div>
-                        <div class="mt-2 text-2xl font-bold text-slate-900">${fmt(data.totals.views)}</div>
-                    </div>
-                    <div class="glass-card p-4 rounded-2xl border border-slate-200">
-                        <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Visitors</span><span class="w-8 h-8 rounded-lg bg-accent-500/20 text-accent-600 flex items-center justify-center text-xs"><i class="fa-solid fa-user-group"></i></span></div>
-                        <div class="mt-2 text-2xl font-bold text-slate-900">${fmt(data.totals.visitors)}</div>
-                    </div>
-                    <div class="glass-card p-4 rounded-2xl border border-slate-200 col-span-2 flex items-center justify-between">
-                        <div><span class="text-xs font-semibold text-slate-500 block">Date range</span><span class="text-xs text-slate-700 font-mono">${data.since} → ${data.until}</span></div>
-                        <span class="text-[10px] text-slate-400">${data.days}d</span>
-                    </div>
-                </div>
-                <div class="glass-panel p-4 rounded-2xl border border-slate-200 mb-4">
-                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">Daily page views</span>
-                    ${data.daily.length
-                        ? `<svg viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="none" class="w-full h-16">${bars}</svg>`
-                        : '<p class="text-[11px] text-slate-400 py-2">No data yet.</p>'}
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="glass-panel p-4 rounded-2xl border border-slate-200 space-y-2.5">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Top pages</span>
-                        ${rankList(data.pages, 'fa-file')}
-                    </div>
-                    <div class="glass-panel p-4 rounded-2xl border border-slate-200 space-y-2.5">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Countries</span>
-                        ${rankList(data.countries, 'fa-earth-asia')}
-                    </div>
-                    <div class="glass-panel p-4 rounded-2xl border border-slate-200 space-y-2.5">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Devices</span>
-                        ${rankList(data.devices, 'fa-mobile-screen')}
-                    </div>
-                    <div class="glass-panel p-4 rounded-2xl border border-slate-200 space-y-2.5">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Referrers</span>
-                        ${rankList(data.referrers, 'fa-link')}
-                    </div>
-                </div>`;
-        }
-
-        function showToast(message, type) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            let bg = 'bg-white text-slate-900 border-slate-300';
-            if (type === 'success') bg = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            if (type === 'error') bg = 'bg-rose-50 text-rose-700 border-rose-200';
-            toast.className = `p-3.5 rounded-xl border ${bg} text-xs shadow-2xl flex items-center gap-2 pointer-events-auto`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
-        }
-    </script>
+(async function init(){
+  fetch('/api/event').then(r=>r.json()).then(e=>{if(e.path)$('pubsite').href=e.path}).catch(()=>{});
+  KEY=store.get();
+  if(!KEY){KEY=askKey();if(KEY)store.set(KEY)}
+  if(!KEY){toast('Admin key required.','error');return}
+  await load();loadUsage();
+})();
+</script>
 </body>
 </html>

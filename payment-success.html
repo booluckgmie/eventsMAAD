@@ -1,373 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Payment Successful | MAAD Events — MAAD Lecture 2027</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #e9edf2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .card {
-            max-width: 540px;
-            width: 100%;
-            background: white;
-            border-radius: 32px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 6px 12px rgba(0, 0, 0, 0.05);
-            overflow: hidden;
-            transition: transform 0.2s ease;
-        }
-
-        .card-header {
-            background: #0f1e36;
-            padding: 28px 24px;
-            text-align: center;
-        }
-
-        .logo {
-            font-size: 28px;
-            font-weight: 700;
-            color: white;
-            letter-spacing: -0.3px;
-        }
-
-        .logo span {
-            color: #e0c068;
-        }
-
-        .badge {
-            display: inline-block;
-            margin-top: 10px;
-            background: rgba(224, 192, 104, 0.2);
-            border: 1px solid rgba(224, 192, 104, 0.4);
-            border-radius: 40px;
-            padding: 4px 16px;
-            font-size: 11px;
-            font-weight: 600;
-            color: #e0c068;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .card-body {
-            padding: 40px 32px;
-        }
-
-        .success-icon {
-            width: 80px;
-            height: 80px;
-            background: #e8f5e9;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 24px;
-        }
-
-        .success-icon svg {
-            width: 48px;
-            height: 48px;
-            color: #2e7d32;
-        }
-
-        h1 {
-            font-size: 28px;
-            font-weight: 700;
-            color: #0f1e36;
-            text-align: center;
-            margin-bottom: 12px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #5a6874;
-            margin-bottom: 32px;
-            font-size: 16px;
-            border-bottom: 1px solid #eef2f6;
-            padding-bottom: 24px;
-        }
-
-        .info-grid {
-            background: #f8fafc;
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 32px;
-        }
-
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .info-row:last-child {
-            border-bottom: none;
-        }
-
-        .info-label {
-            font-size: 14px;
-            font-weight: 500;
-            color: #475569;
-        }
-
-        .info-value {
-            font-weight: 700;
-            color: #0f1e36;
-            font-family: monospace;
-            font-size: 15px;
-            background: white;
-            padding: 4px 12px;
-            border-radius: 40px;
-            letter-spacing: 0.5px;
-        }
-
-        .qr-wrap {
-            text-align: center;
-            margin: 24px 0;
-            padding: 20px;
-            background: #f8fafc;
-            border-radius: 20px;
-        }
-
-        .qr-wrap img {
-            border: 2px solid #e0c068;
-            border-radius: 12px;
-            padding: 8px;
-            background: white;
-        }
-
-        .qr-note {
-            font-size: 12px;
-            color: #7a6f60;
-            margin-top: 12px;
-        }
-
-        .alert {
-            background: #fff8eb;
-            border-left: 4px solid #e0c068;
-            padding: 16px 20px;
-            border-radius: 16px;
-            margin-bottom: 32px;
-            font-size: 14px;
-            color: #7a6f60;
-        }
-
-        .alert strong {
-            color: #0f1e36;
-            display: block;
-            margin-bottom: 6px;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-
-        .btn-primary {
-            flex: 1;
-            background: #c8a84b;
-            color: #0f1e36;
-            border: none;
-            padding: 14px 20px;
-            border-radius: 60px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            transition: background 0.2s;
-        }
-
-        .btn-primary:hover {
-            background: #b8982f;
-        }
-
-        .btn-outline {
-            flex: 1;
-            background: transparent;
-            border: 1.5px solid #cbd5e1;
-            color: #475569;
-            padding: 14px 20px;
-            border-radius: 60px;
-            font-weight: 600;
-            font-size: 15px;
-            cursor: pointer;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.2s;
-        }
-
-        .btn-outline:hover {
-            border-color: #c8a84b;
-            color: #c8a84b;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 12px;
-            color: #94a3b8;
-        }
-
-        @media (max-width: 480px) {
-            .card-body {
-                padding: 28px 20px;
-            }
-            .btn-group {
-                flex-direction: column;
-            }
-            .info-value {
-                font-size: 12px;
-                word-break: break-all;
-                text-align: right;
-                margin-left: 12px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Payment | MAAD Lecture 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#5a2239;--maroon-d:#451a2c;--rose:#a8566f;--blush:#f3e4e2;--blush2:#f0d6d8;--cream:#faf5f0;--ink:#2a2127;--mute:#6f5f66;--line:#e3cfd0;--ok:#2f6b4f;--okbg:#e4f1ea;--warn:#8a5a12;--warnbg:#fbf0d9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font-family:'Lato',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+.bar{height:10px;background:var(--maroon)}
+main{flex:1;display:grid;place-items:center;padding:32px 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 40px rgba(90,34,57,.08);max-width:520px;width:100%;overflow:hidden}
+.top{background:var(--maroon);color:#fff;padding:26px 30px}
+.top b{font:400 34px 'Playfair Display',serif;letter-spacing:.01em}
+.top span{display:block;margin-top:4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f3d9de}
+.body{padding:32px 30px 30px;text-align:center}
+.ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;font-size:30px;font-weight:900}
+.ic.ok{background:var(--okbg);color:var(--ok)}.ic.wait{background:var(--warnbg);color:var(--warn)}
+h1{font:400 32px 'Playfair Display',serif;color:var(--maroon);margin:0 0 8px}
+p.lead{margin:0;color:var(--mute);font-size:16px}
+dl{margin:24px 0;text-align:left;background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-weight:700;text-align:right}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:13px 22px;font:700 13px 'Lato';letter-spacing:.05em;text-transform:uppercase;text-decoration:none;background:var(--maroon);color:#fff}
+.btn:hover{background:var(--maroon-d)}
+.foot{margin-top:20px;font-size:13px;color:var(--mute)}
+.foot a{color:var(--maroon);font-weight:700}
+footer{background:var(--maroon);color:#f3d9de;text-align:center;padding:16px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+</style>
 </head>
 <body>
-    <div class="card">
-        <div class="card-header">
-            <div class="logo">MAAD <span>Events</span></div>
-            <div class="badge">MAAD Lecture 2027 · Payment Confirmation</div>
-        </div>
-
-        <div class="card-body">
-            <div class="success-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                    <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
-            </div>
-            <h1>Payment Successful! 🎉</h1>
-            <div class="subtitle">Your registration for the MAAD Lecture 2027 is confirmed.</div>
-
-            <div class="qr-wrap" id="qrWrap" style="display: none;">
-                <img id="qrImage" src="" width="200" height="200" alt="QR Code">
-                <p class="qr-note">
-                    📱 Show this QR code at the registration counter<br>
-                    🖨️ A copy has been sent to your email
-                </p>
-            </div>
-
-            <div class="alert">
-                <strong>📧 What's next?</strong>
-                A confirmation email with your QR code and event details has been sent to your inbox. Please present the QR code at the registration desk on <span id="evDate">the event day</span>.
-            </div>
-
-            <div class="footer">
-                For any assistance, contact us at <a id="evEmail" href="#" style="color:#0f1e36;">the organising committee</a>
-            </div>
-				<div>
-		<div class="container">
-        <div class="logo">MAAD <span>Events</span></div>
-        <div class="spinner"></div>
-        <p>Redirecting to the registration page...</p>
-        <div class="countdown">Please wait <span id="seconds">5</span> seconds</div>
-        <a href="/" class="btn">Click here if not redirected →</a>
+<div class="bar"></div>
+<main>
+  <div class="card">
+    <div class="top"><b>MAAD</b><span>Lecture Series / 2027</span></div>
+    <div class="body">
+      <div class="ic ok" id="ic">✓</div>
+      <h1 id="h">Payment received</h1>
+      <p class="lead" id="lead">Thank you. Your registration for Under the Prostheses: Fixed and Removable is confirmed.</p>
+      <dl>
+        <dt>Event</dt><dd>Saturday, <span id="evDate">9 January 2027</span></dd>
+        <dt>Venue</dt><dd id="evVenue">Wisma MDA, Petaling Jaya</dd>
+        <dt>Next step</dt><dd id="next">Check your email for your QR ticket</dd>
+      </dl>
+      <a class="btn" id="back" href="/">Back to registration</a>
+      <p class="foot">Questions? Contact <a id="evEmail" href="#">the organising committee</a>.</p>
     </div>
-        </div>
-    </div>
-
-    <script>
-        let seconds = 5;
-        const countdownEl = document.getElementById('seconds');
-        const interval = setInterval(() => {
-            seconds--;
-            countdownEl.textContent = seconds;
-            if (seconds <= 0) {
-                clearInterval(interval);
-                window.location.href = '/';
-            }
-        }, 1000);
-
-        // Parse query parameters to display registration info
-        (function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const billId = urlParams.get('bill_id');
-            const regId = urlParams.get('registration_id');
-            const regEmail = urlParams.get('email');
-            const regCat = urlParams.get('category');
-            const regAmount = urlParams.get('amount');
-            
-            if (regId) {
-                document.getElementById('regId').innerText = regId;
-            } else if (billId) {
-                document.getElementById('regId').innerHTML = `<span style="font-family: monospace;">${billId}</span><span style="font-size: 11px; margin-left: 8px;">(bill reference)</span>`;
-            } else {
-                document.getElementById('regId').innerText = 'MAAD27-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-            }
-
-            if (regEmail) {
-                document.getElementById('regEmail').innerText = decodeURIComponent(regEmail);
-            } else {
-                // Try to get from sessionStorage
-                try {
-                    const regData = sessionStorage.getItem('maad2027_registration');
-                    if (regData) {
-                        const data = JSON.parse(regData);
-                        if (data.email) document.getElementById('regEmail').innerText = data.email;
-                        if (data.cat) document.getElementById('regCat').innerText = data.cat;
-                        if (data.amount) document.getElementById('regAmount').innerHTML = `<span style="font-weight:800;">RM ${data.amount}</span>`;
-                        if (data.qrCode) {
-                            document.getElementById('qrImage').src = data.qrCode;
-                            document.getElementById('qrWrap').style.display = 'block';
-                        }
-                        // Clear after use
-                        sessionStorage.removeItem('maad2027_registration');
-                    } else {
-                        document.getElementById('regEmail').innerHTML = 'registered email';
-                        document.getElementById('regCat').innerText = '—';
-                        document.getElementById('regAmount').innerHTML = '—';
-                    }
-                } catch(e) {
-                    console.warn("Could not retrieve session data", e);
-                }
-            }
-
-            if (regCat) {
-                document.getElementById('regCat').innerText = decodeURIComponent(regCat);
-            }
-
-            if (regAmount) {
-                document.getElementById('regAmount').innerHTML = `<span style="font-weight:800;">RM ${regAmount}</span>`;
-            }
-
-            // If there's no registration_id in URL, optionally show a note
-            if (!regId && !billId) {
-                const infoDiv = document.getElementById('registrationInfo');
-                const noteRow = document.createElement('div');
-                noteRow.className = 'info-row';
-                noteRow.innerHTML = `<span class="info-label">Status</span><span class="info-value">✅ Payment completed (reference received)</span>`;
-                infoDiv.appendChild(noteRow);
-            }
-        })();
-    
-    </script>
-    <script>
-        fetch('/api/event').then(r => r.json()).then(ev => {
-            if (ev.date) document.getElementById('evDate').textContent = ev.date;
-            if (ev.email) { const a = document.getElementById('evEmail'); a.textContent = ev.email; a.href = 'mailto:' + ev.email; }
-        }).catch(() => {});
-    </script>
+  </div>
+</main>
+<footer>MAAD · Malaysian Association of Aesthetic Dentistry</footer>
+<script>
+(function(){
+  const p=new URLSearchParams(location.search).get('payment');
+  if(p!=='success'){
+    document.getElementById('ic').className='ic wait';document.getElementById('ic').textContent='…';
+    document.getElementById('h').textContent='Payment not confirmed yet';
+    document.getElementById('lead').textContent='We have not received confirmation from the bank yet. If you completed payment, your ticket will be emailed once it clears. If you did not, you can register again.';
+    document.getElementById('next').textContent='Wait for the confirmation email';
+  }
+  fetch('/api/event').then(r=>r.json()).then(ev=>{
+    if(ev.date)document.getElementById('evDate').textContent=ev.date.replace(/^Saturday,\s*/,'');
+    if(ev.venue)document.getElementById('evVenue').textContent=ev.venue;
+    if(ev.path)document.getElementById('back').href=ev.path;
+    if(ev.email){const a=document.getElementById('evEmail');a.textContent=ev.email;a.href='mailto:'+ev.email}
+  }).catch(()=>{});
+})();
+</script>
 </body>
 </html>
