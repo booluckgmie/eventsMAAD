@@ -182,7 +182,7 @@
             document.getElementById('pass-institution').textContent = attendee.institution || 'Private Practice';
             document.getElementById('pass-nric').textContent = attendee.nricPassport || 'N/A';
             document.getElementById('pass-mdc').textContent = attendee.mdcNo || 'N/A';
-            document.getElementById('pass-package').textContent = registration.packageType === 'COMBO' ? 'Combo (2-Day)' : 'Lecture Only';
+            document.getElementById('pass-package').textContent = registration.packageType === 'LECTURE_WORKSHOP' ? 'Lecture + Workshop' : 'Lecture';
             document.getElementById('pass-food').textContent = attendee.foodPreference;
 
             const paySpan = document.getElementById('pass-payment-status');

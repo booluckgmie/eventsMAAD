@@ -17,6 +17,8 @@ router.get('/', async (req, res) => {
       capacity: ev.capacity,
       pricing:  ev.pricing,
       bank:     ev.bank,
+      packages: ev.packages,
+      workshopCap: ev.workshopCap,
       closedPackages: ev.closedPackages,
     });
   } catch (err) {

@@ -16,12 +16,11 @@ SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 
 CREATE TABLE IF NOT EXISTS `registrations` (
   `id`               varchar(20)  NOT NULL,                         -- MAAD27-1001
-  `reg_mode`         enum('SINGLE','GROUP') NOT NULL,
-  `package_type`     enum('LECTURE_ONLY','COMBO') NOT NULL,
-  `membership`       enum('MAP_MEMBER','NON_MEMBER') NOT NULL,
-  `tier_key`         varchar(30)  NOT NULL,                         -- MAP_SINGLE, NON_MAP_GROUP_5 ...
+  `category`         enum('UG_GAP','PG_GDP','MDSA') NOT NULL,
+  `package_type`     enum('LECTURE','LECTURE_WORKSHOP') NOT NULL,
+  `membership`       enum('MAAD_MEMBER','NON_MEMBER') NOT NULL,
   `category_label`   varchar(120) NOT NULL,
-  `pax_count`        tinyint(4)   NOT NULL DEFAULT 1,
+  `pax_count`        tinyint(4)   NOT NULL DEFAULT 1,                -- always 1 (no group rate)
   `total_amount`     decimal(8,2) NOT NULL DEFAULT 0.00,
   `payment_method`   enum('BILLPLZ','MANUAL_RECEIPT') NOT NULL,
   `paid`             tinyint(1)   NOT NULL DEFAULT 0,
@@ -37,6 +36,8 @@ CREATE TABLE IF NOT EXISTS `registrations` (
   `registered_at`    datetime     NOT NULL DEFAULT current_timestamp(),
   `updated_at`       datetime     NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
+  CONSTRAINT `chk_reg_pax` CHECK (`pax_count` = 1),
+  CONSTRAINT `chk_reg_mdsa_member` CHECK (`category` <> 'MDSA' OR `membership` = 'MAAD_MEMBER'),
   KEY `idx_reg_bill`   (`bill_id`),
   KEY `idx_reg_status` (`paid`,`receipt_status`),
   KEY `idx_reg_pkg`    (`package_type`),

@@ -79,8 +79,8 @@
                 </select>
                 <select id="dash-filter-package" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none">
                     <option value="ALL">All Packages</option>
-                    <option value="LECTURE_ONLY">Lecture Only</option>
-                    <option value="COMBO">Combo (2-Day)</option>
+                    <option value="LECTURE">Lecture</option>
+                    <option value="LECTURE_WORKSHOP">Lecture + Workshop</option>
                 </select>
             </div>
         </div>
@@ -309,8 +309,8 @@
                     <tr class="hover:bg-slate-50 transition-colors">
                         <td class="py-3 px-4"><span class="font-bold text-slate-900 block">${reg.id}</span><span class="text-[10px] text-slate-400">${dateStr}</span></td>
                         <td class="py-3 px-4 font-sans"><span class="font-semibold text-slate-700 block">${primary.fullName || '—'}</span><span class="text-[10px] text-slate-500 font-mono">${primary.email || ''} • ${primary.mdcNo || 'N/A'}</span></td>
-                        <td class="py-3 px-4 font-sans text-xs"><span class="text-slate-600 block">${reg.packageType === 'COMBO' ? 'Combo (2-Day)' : 'Lecture Only'}</span><span class="text-[10px] text-slate-400">${reg.categoryLabel}</span></td>
-                        <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">${reg.paxCount} pax</span></td>
+                        <td class="py-3 px-4 font-sans text-xs"><span class="text-slate-600 block">${reg.packageType === 'LECTURE_WORKSHOP' ? 'Lecture + Workshop' : 'Lecture'}</span><span class="text-[10px] text-slate-400">${reg.categoryLabel}</span></td>
+                        <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">${reg.membership === 'MAAD_MEMBER' ? 'MAAD member' : 'Non-member'}</span></td>
                         <td class="py-3 px-4 font-bold text-slate-900">RM ${reg.totalAmount.toFixed(2)}</td>
                         <td class="py-3 px-4 text-xs font-sans">${methodBadge}</td>
                         <td class="py-3 px-4">${statusBadge(status, reg.billUrl)}</td>

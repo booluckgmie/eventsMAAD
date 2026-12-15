@@ -11,8 +11,8 @@ const TEST = {
   name:  'Ahmad Test',
   email: process.env.TEST_EMAIL || 'test@example.com',
   phone: '0123456789',
-  fee:   400,
-  categoryLabel: 'Lecture Only - MAAD Member (sandbox test)',
+  fee:   100,
+  categoryLabel: 'Lecture - PG/GDP, MAAD Member (sandbox test)',
 };
 
 (async () => {

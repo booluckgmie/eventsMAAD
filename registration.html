@@ -102,6 +102,10 @@
                                 <span>Seats Remaining</span>
                                 <span id="ev-seats" class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-bold">—</span>
                             </div>
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>Workshop Seats</span>
+                                <span id="ev-ws-seats" class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-bold">—</span>
+                            </div>
                         </div>
                         <a href="#registration-form-section" class="w-full mt-2 py-3 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg transition-all">
                             Proceed to Registration <i class="fa-solid fa-arrow-down"></i>
@@ -117,13 +121,13 @@
                         <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-tags text-brand-400"></i> Fee Schedule & Categories
                         </h2>
-                        <p class="text-xs text-slate-500">Single pax registration is standard. Optional group packages of 5 pax available.</p>
+                        <p class="text-xs text-slate-500">One delegate per registration. The hands-on workshop has a limited number of seats.</p>
                     </div>
                     <span class="text-[11px] text-amber-700 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full flex items-center gap-1.5 w-fit">
                         <i class="fa-solid fa-triangle-exclamation"></i> Non-transferable & No Refund Policy
                     </span>
                 </div>
-                <div id="pricing-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div id="pricing-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                     <!-- Injected from /api/event -->
                 </div>
             </div>
@@ -143,38 +147,25 @@
                     <div class="space-y-4">
                         <h3 class="text-xs font-bold text-brand-400 uppercase tracking-wider flex items-center gap-2">
                             <span class="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center text-[10px]">1</span>
-                            Select Attendance Category & Registration Type
+                            Select Category, Package & Membership
                         </h3>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="reg_mode" value="SINGLE" checked class="peer sr-only">
-                                <div class="p-3.5 rounded-xl border border-slate-300 bg-white peer-checked:border-brand-500 peer-checked:bg-brand-500/10 transition-all flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-user"></i></div>
-                                    <div><span class="block text-xs font-bold text-slate-900">Single Delegate Registration</span><span class="text-[10px] text-slate-500 block">Standard individual delegate entry</span></div>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="reg_mode" value="GROUP" class="peer sr-only">
-                                <div class="p-3.5 rounded-xl border border-slate-300 bg-white peer-checked:border-amber-500 peer-checked:bg-amber-500/10 transition-all flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-users"></i></div>
-                                    <div><span class="block text-xs font-bold text-slate-900">Group Registration (5 Pax)</span><span class="text-[10px] text-slate-500 block">Group package rate for 5 delegates</span></div>
-                                </div>
-                            </label>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Package Type *</label>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Registration Category *</label>
+                                <select id="reg-category" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:ring-2 focus:ring-brand-500 outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Package *</label>
                                 <select id="reg-package" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:ring-2 focus:ring-brand-500 outline-none">
-                                    <option value="LECTURE_ONLY">Lecture Only</option>
-                                    <option value="COMBO">Combo: Lecture & Hands-On</option>
+                                    <option value="LECTURE">Lecture</option>
+                                    <option value="LECTURE_WORKSHOP">Lecture + Hands-On Workshop</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">MAAD Membership Category *</label>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">MAAD Membership *</label>
                                 <select id="reg-membership" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:ring-2 focus:ring-brand-500 outline-none">
-                                    <option value="MAP_MEMBER">MAAD Member</option>
+                                    <option value="MAAD_MEMBER">MAAD Member</option>
                                     <option value="NON_MEMBER">Non-Member</option>
                                 </select>
                             </div>
@@ -242,16 +233,6 @@
                                 <textarea id="reg-address" required rows="2" placeholder="Full practice street address" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none resize-none"></textarea>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Group members -->
-                    <div id="group-attendees-container" class="hidden space-y-4 pt-4 border-t border-amber-500/30 bg-amber-500/5 p-4 rounded-2xl">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-bold text-amber-700 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-users"></i> Additional Group Members (4 Extra Delegates)</h3>
-                            <span class="text-[10px] bg-amber-500/20 text-amber-700 px-2 py-0.5 rounded">Group Registration</span>
-                        </div>
-                        <p class="text-xs text-slate-500">Please provide details for the other 4 delegates in this group booking:</p>
-                        <div id="group-members-list" class="space-y-4"></div>
                     </div>
 
                     <!-- Step 3: Payment -->
@@ -353,7 +334,7 @@
             calculateFee();
             document.getElementById('reg-package').addEventListener('change', calculateFee);
             document.getElementById('reg-membership').addEventListener('change', calculateFee);
-            document.querySelectorAll('input[name="reg_mode"]').forEach(r => r.addEventListener('change', calculateFee));
+            document.getElementById('reg-category').addEventListener('change', onCategoryChange);
             document.querySelectorAll('input[name="payment_method"]').forEach(r => r.addEventListener('change', togglePaymentUI));
             document.getElementById('dropzone').addEventListener('click', () => document.getElementById('receipt-file-input').click());
             document.getElementById('receipt-file-input').addEventListener('change', handleFileSelected);
@@ -377,12 +358,22 @@
                 document.getElementById('bank-account-number').textContent = EVENT.bank.accountNumber;
                 document.getElementById('bank-branch').textContent = EVENT.bank.branch;
                 document.getElementById('bank-swift').textContent = EVENT.bank.swiftCode;
+                const catSel = document.getElementById('reg-category');
+                catSel.innerHTML = Object.entries(EVENT.pricing).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
                 renderPricingGrid();
                 applyClosedPackages();
+                onCategoryChange();
 
                 const statsRes = await fetch('/api/participants/stats');
                 const stats = await statsRes.json();
                 document.getElementById('ev-seats').textContent = `${stats.seatsLeft} left`;
+                document.getElementById('ev-ws-seats').textContent = `${stats.workshopSeatsLeft} of ${stats.workshopCap} left`;
+                if (stats.workshopSeatsLeft < 1) {
+                    const o = document.querySelector('#reg-package option[value="LECTURE_WORKSHOP"]');
+                    o.disabled = true; o.textContent += ' (Full)';
+                    if (document.getElementById('reg-package').value === 'LECTURE_WORKSHOP') document.getElementById('reg-package').value = 'LECTURE';
+                    calculateFee();
+                }
             } catch (e) {
                 showToast('Failed to load event details. Please refresh.', 'error');
             }
@@ -390,23 +381,19 @@
 
         function renderPricingGrid() {
             const grid = document.getElementById('pricing-grid');
-            grid.innerHTML = '';
-            Object.entries(EVENT.pricing).forEach(([pkgKey, tiers]) => {
-                const isClosed = (EVENT.closedPackages || []).includes(pkgKey);
-                grid.innerHTML += `
-                    <div class="glass-card p-4 rounded-xl border border-slate-200 ${isClosed ? 'opacity-60' : ''} hover:border-brand-500/40 transition-all">
-                        <div class="flex justify-between items-start mb-3">
-                            <h3 class="text-sm font-bold text-slate-900">${pkgKey === 'LECTURE_ONLY' ? 'Lecture Only' : 'Combo: Lecture & Hands-On'}</h3>
-                            ${isClosed ? '<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-500 border border-rose-500/20 text-[10px] font-semibold">Registration Closed</span>' : ''}
-                        </div>
-                        <div class="space-y-2 text-xs">
-                            <div class="flex justify-between items-center py-1 border-b border-slate-200"><span class="text-slate-500">MAAD Member (Single Pax)</span><span class="font-bold text-slate-900">RM ${tiers.MAP_SINGLE.amount}</span></div>
-                            <div class="flex justify-between items-center py-1 border-b border-slate-200"><span class="text-slate-500">Non-Member (Single Pax)</span><span class="font-bold text-slate-900">RM ${tiers.NON_MAP_SINGLE.amount}</span></div>
-                            <div class="flex justify-between items-center py-1 border-b border-slate-200"><span class="text-slate-500">MAAD Member Group (5 Pax)</span><span class="font-bold text-emerald-400">RM ${tiers.MAP_GROUP_5.amount}</span></div>
-                            <div class="flex justify-between items-center py-1"><span class="text-slate-500">Non-Member Group (5 Pax)</span><span class="font-bold text-emerald-400">RM ${tiers.NON_MAP_GROUP_5.amount}</span></div>
-                        </div>
-                    </div>`;
-            });
+            const row = (label, amt, last) => amt === undefined ? '' :
+                `<div class="flex justify-between items-center py-1 ${last ? '' : 'border-b border-slate-200'}"><span class="text-slate-500">${label}</span><span class="font-bold text-slate-900">RM ${amt}</span></div>`;
+            grid.innerHTML = Object.entries(EVENT.pricing).map(([cat, f]) => `
+                <div class="glass-card p-4 rounded-xl border border-slate-200 hover:border-brand-500/40 transition-all">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3">${f.label}</h3>
+                    <div class="space-y-1 text-xs">
+                        ${Object.entries(EVENT.packages).map(([pk, pl]) => {
+                            const closed = (EVENT.closedPackages || []).includes(pk);
+                            return `<div class="${closed ? 'opacity-60' : ''}"><span class="block text-[11px] font-semibold text-slate-700 pt-1">${pl}${closed ? ' (Closed)' : ''}</span>
+                                ${row('MAAD Member', f[pk].MAAD_MEMBER, f[pk].NON_MEMBER === undefined)}${row('Non-Member', f[pk].NON_MEMBER, true)}</div>`;
+                        }).join('')}
+                    </div>
+                </div>`).join('');
         }
 
         function applyClosedPackages() {
@@ -425,51 +412,31 @@
             calculateFee();
         }
 
+        function onCategoryChange() {
+            // MDSA members only: no non-member fee exists, so lock the membership to MAAD Member.
+            const cat = document.getElementById('reg-category').value;
+            const mem = document.getElementById('reg-membership');
+            const nonMember = Array.from(mem.options).find(o => o.value === 'NON_MEMBER');
+            const memberOnly = EVENT.pricing[cat].LECTURE.NON_MEMBER === undefined;
+            nonMember.disabled = memberOnly;
+            if (memberOnly) mem.value = 'MAAD_MEMBER';
+            calculateFee();
+        }
+
         function currentTier() {
+            const category = document.getElementById('reg-category').value;
             const pkg = document.getElementById('reg-package').value;
-            const isGroup = document.querySelector('input[name="reg_mode"]:checked').value === 'GROUP';
             const membership = document.getElementById('reg-membership').value;
-            const tierKey = isGroup
-                ? (membership === 'MAP_MEMBER' ? 'MAP_GROUP_5' : 'NON_MAP_GROUP_5')
-                : (membership === 'MAP_MEMBER' ? 'MAP_SINGLE' : 'NON_MAP_SINGLE');
-            return { pkg, isGroup, tierKey, config: EVENT.pricing[pkg][tierKey] };
+            const fee = EVENT.pricing[category];
+            return { category, pkg, membership, label: fee.label, amount: fee[pkg][membership] };
         }
 
         function calculateFee() {
             if (!EVENT) return;
-            const { isGroup, config } = currentTier();
-            document.getElementById('calculated-category-label').textContent = config.label;
-            document.getElementById('calculated-amount').textContent = `RM ${config.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-
-            const groupContainer = document.getElementById('group-attendees-container');
-            const membersList = document.getElementById('group-members-list');
-            if (isGroup && config.isGroup) {
-                groupContainer.classList.remove('hidden');
-                membersList.innerHTML = '';
-                for (let i = 2; i <= config.pax; i++) {
-                    membersList.insertAdjacentHTML('beforeend', `
-                        <div class="p-3 bg-white rounded-xl border border-slate-300/70 space-y-3">
-                            <span class="text-[11px] font-bold text-amber-700 block">Delegate #${i} Details</span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                <div><label class="block text-[10px] text-slate-500 mb-0.5">Full Name *</label>
-                                    <input type="text" name="group_fullname_${i}" required placeholder="BLOCK LETTERS" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 uppercase outline-none"></div>
-                                <div><label class="block text-[10px] text-slate-500 mb-0.5">Email Address *</label>
-                                    <input type="email" name="group_email_${i}" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 outline-none"></div>
-                                <div><label class="block text-[10px] text-slate-500 mb-0.5">MDC No. / Food</label>
-                                    <div class="flex gap-1">
-                                        <input type="text" name="group_mdc_${i}" placeholder="MDC No" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] text-slate-900 outline-none">
-                                        <select name="group_food_${i}" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-1 py-1.5 text-[11px] text-slate-900 outline-none">
-                                            <option value="Non-vegetarian">Non-Veg</option><option value="Vegetarian">Veg</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>`);
-                }
-            } else {
-                groupContainer.classList.add('hidden');
-                membersList.innerHTML = '';
-            }
+            const { label, amount } = currentTier();
+            const pkgLabel = EVENT.packages[document.getElementById('reg-package').value];
+            document.getElementById('calculated-category-label').textContent = `${pkgLabel} · ${label}`;
+            document.getElementById('calculated-amount').textContent = `RM ${amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         }
 
         function togglePaymentUI() {
@@ -499,7 +466,6 @@
             const errorBox = document.getElementById('form-error-box');
             errorBox.classList.add('hidden');
 
-            const isGroup = document.querySelector('input[name="reg_mode"]:checked').value === 'GROUP';
             const payMethod = document.querySelector('input[name="payment_method"]:checked').value;
 
             if (payMethod === 'MANUAL_RECEIPT' && !uploadedReceiptFile) {
@@ -519,35 +485,14 @@
                 foodPreference: document.getElementById('reg-food').value,
             };
 
-            let groupMembers = [];
-            if (isGroup) {
-                const { config } = currentTier();
-                for (let i = 2; i <= config.pax; i++) {
-                    groupMembers.push({
-                        fullName: document.querySelector(`input[name="group_fullname_${i}"]`)?.value.trim() || '',
-                        email: document.querySelector(`input[name="group_email_${i}"]`)?.value.trim() || '',
-                        mdcNo: document.querySelector(`input[name="group_mdc_${i}"]`)?.value.trim() || '',
-                        foodPreference: document.querySelector(`select[name="group_food_${i}"]`)?.value || 'Non-vegetarian',
-                    });
-                }
-                const incompleteDelegates = groupMembers
-                    .map((m, idx) => (!m.fullName || !m.email) ? idx + 2 : null)
-                    .filter(n => n !== null);
-                if (incompleteDelegates.length) {
-                    alert(`Please fill in Full Name and Email for Delegate #${incompleteDelegates.join(', #')} before submitting.`);
-                    return;
-                }
-            }
-
             const fd = new FormData();
-            fd.append('regMode', isGroup ? 'GROUP' : 'SINGLE');
+            fd.append('category', document.getElementById('reg-category').value);
             fd.append('packageType', document.getElementById('reg-package').value);
             fd.append('membership', document.getElementById('reg-membership').value);
             fd.append('paymentMethod', payMethod);
             fd.append('consentTnc', document.getElementById('reg-tnc').checked ? 'true' : 'false');
             fd.append('consentPdpa', document.getElementById('reg-tnc').checked ? 'true' : 'false');
             fd.append('primary', JSON.stringify(primary));
-            if (isGroup) fd.append('groupMembers', JSON.stringify(groupMembers));
             if (uploadedReceiptFile) fd.append('receipt', uploadedReceiptFile);
 
             const btn = document.getElementById('btn-submit-reg');

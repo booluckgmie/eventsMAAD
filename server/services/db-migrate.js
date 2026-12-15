@@ -17,9 +17,9 @@ function qrHash(regId, idx) {
 const SEEDS = [
   {
     reg: {
-      id: 'MAAD27-1001', reg_mode: 'SINGLE', package_type: 'COMBO', membership: 'MAP_MEMBER',
-      tier_key: 'MAP_SINGLE', category_label: 'Combo Lecture & Hands-On - MAAD Member',
-      pax_count: 1, total_amount: 1000.00, payment_method: 'BILLPLZ',
+      id: 'MAAD27-1001', category: 'PG_GDP', package_type: 'LECTURE_WORKSHOP', membership: 'MAAD_MEMBER',
+      category_label: 'Postgraduate Dental Student / General Dental Practitioner (GDP)',
+      pax_count: 1, total_amount: 200.00, payment_method: 'BILLPLZ',
       paid: true, bill_id: 'BILL-883210', bill_url: 'https://www.billplz.com/bills/883210',
       consent_tnc: true, consent_pdpa: true,
     },
@@ -29,15 +29,14 @@ const SEEDS = [
   },
   {
     reg: {
-      id: 'MAAD27-1002', reg_mode: 'GROUP', package_type: 'LECTURE_ONLY', membership: 'NON_MEMBER',
-      tier_key: 'NON_MAP_GROUP_5', category_label: 'Lecture Only - Group of 5 (Non Member)',
-      pax_count: 5, total_amount: 2000.00, payment_method: 'MANUAL_RECEIPT',
+      id: 'MAAD27-1002', category: 'UG_GAP', package_type: 'LECTURE', membership: 'NON_MEMBER',
+      category_label: 'Undergraduate Dental Student / Graduate Awaiting Posting (GAP)',
+      pax_count: 1, total_amount: 100.00, payment_method: 'MANUAL_RECEIPT',
       paid: false, receipt_status: 'PENDING',
       consent_tnc: true, consent_pdpa: true,
     },
     attendees: [
-      { is_primary: true, title: 'Dato', full_name: 'DATO DR SITI AMINAH BINTI ZAIN', nric_passport: '780101-14-6020', email: 'siti.aminah@kualalumpurdental.com', phone_mobile: '+60198882345', phone_office: '+60321458899', institution: 'Bangsar Dental Specialist', address_practice: 'Bangsar Dental Specialist, Jalan Telawi 3, Bangsar', mdc_no: 'MDC-44210', food_preference: 'Vegetarian' },
-      { is_primary: false, title: 'Dr', full_name: 'DR TAN KIAN HENG', nric_passport: '920304-07-5511', email: 'tan.kh@kualalumpurdental.com', phone_mobile: '+60173322110', phone_office: null, institution: 'Bangsar Dental Specialist', address_practice: null, mdc_no: 'MDC-90112', food_preference: 'Non-vegetarian' },
+      { is_primary: true, title: 'Ms', full_name: 'SITI AMINAH BINTI ZAIN', nric_passport: '980101-14-6020', email: 'siti.aminah@example.my', phone_mobile: '+60198882345', phone_office: null, institution: 'Universiti Malaya', address_practice: 'Faculty of Dentistry, Universiti Malaya, KL', mdc_no: null, food_preference: 'Vegetarian' },
     ],
   },
 ];
@@ -59,8 +58,8 @@ async function seed() {
     const r = s.reg;
     if (await db.findRegistrationById(r.id)) { console.log(`  = ${r.id} already present`); continue; }
     await db.createRegistration({
-      id: r.id, regMode: r.reg_mode, packageType: r.package_type, membership: r.membership,
-      tierKey: r.tier_key, categoryLabel: r.category_label, paxCount: r.pax_count,
+      id: r.id, category: r.category, packageType: r.package_type, membership: r.membership,
+      categoryLabel: r.category_label, paxCount: r.pax_count,
       totalAmount: r.total_amount, paymentMethod: r.payment_method, paid: r.paid || false,
       paidAt: r.paid ? new Date() : null, billId: r.bill_id, billUrl: r.bill_url,
       receiptStatus: r.receipt_status, consentTnc: r.consent_tnc, consentPdpa: r.consent_pdpa,

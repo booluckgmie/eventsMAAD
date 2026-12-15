@@ -33,32 +33,22 @@ function validatePerson(p, label) {
 
 function validate(b) {
   const errors = [];
-  if (!['SINGLE', 'GROUP'].includes(b.regMode))            errors.push('valid registration mode required');
-  if (!['LECTURE_ONLY', 'COMBO'].includes(b.packageType))  errors.push('valid package type required');
-  else if (ev.closedPackages.includes(b.packageType))      errors.push(`Registration for ${b.packageType === 'COMBO' ? 'Combo: Lecture & Hands-On' : b.packageType} is closed`);
-  if (!['MAP_MEMBER', 'NON_MEMBER'].includes(b.membership)) errors.push('valid membership category required');
+  if (!ev.pricing[b.category])                              errors.push('valid registration category required');
+  if (!ev.packages[b.packageType])                          errors.push('valid package type required');
+  else if (ev.closedPackages.includes(b.packageType))       errors.push(`Registration for ${ev.packages[b.packageType]} is closed`);
+  if (!['MAAD_MEMBER', 'NON_MEMBER'].includes(b.membership)) errors.push('valid membership category required');
+  else if (ev.pricing[b.category] && ev.packages[b.packageType] && ev.pricing[b.category][b.packageType]?.[b.membership] === undefined) {
+    errors.push('This category requires MAAD membership');
+  }
   if (!['BILLPLZ', 'MANUAL_RECEIPT'].includes(b.paymentMethod)) errors.push('valid payment method required');
   if (!b.consentTnc || b.consentTnc === 'false')   errors.push('Terms & Conditions consent required');
   if (!b.consentPdpa || b.consentPdpa === 'false') errors.push('PDPA consent required');
 
   const primary = b.primary || {};
-  errors.push(...validatePerson(primary, 'Primary delegate'));
-  if ((primary.phoneMobile || '').replace(/[\s\-()+]/g, '').length < 9) {
-    errors.push('Primary delegate: valid mobile number required');
-  }
-  if (!primary.addressPractice?.trim()) errors.push('Primary delegate: address of practice is required');
-
-  let groupMembers = [];
-  if (b.regMode === 'GROUP') {
-    groupMembers = Array.isArray(b.groupMembers) ? b.groupMembers : [];
-    if (groupMembers.length !== 4) {
-      errors.push('Group registration requires exactly 4 additional delegates');
-    } else {
-      groupMembers.forEach((g, i) => errors.push(...validatePerson(g, `Delegate #${i + 2}`)));
-    }
-  }
-
-  return { errors, groupMembers };
+  errors.push(...validatePerson(primary, 'Delegate'));
+  if ((primary.phoneMobile || '').replace(/[\s\-()+]/g, '').length < 9) errors.push('Delegate: valid mobile number required');
+  if (!primary.addressPractice?.trim()) errors.push('Delegate: address of practice is required');
+  return { errors };
 }
 
 router.post('/', upload.single('receipt'), async (req, res) => {
@@ -66,10 +56,9 @@ router.post('/', upload.single('receipt'), async (req, res) => {
     // multipart/form-data sends nested objects as JSON strings
     const b = { ...req.body };
     if (typeof b.primary === 'string')      b.primary = JSON.parse(b.primary);
-    if (typeof b.groupMembers === 'string') b.groupMembers = JSON.parse(b.groupMembers);
 
     // 1. Validate
-    const { errors, groupMembers } = validate(b);
+    const { errors } = validate(b);
     if (b.paymentMethod === 'MANUAL_RECEIPT' && !req.file) {
       errors.push('Payment receipt file is required for bank transfer');
     }
@@ -78,12 +67,15 @@ router.post('/', upload.single('receipt'), async (req, res) => {
     }
 
     // 2. Pricing
-    const tier = ev.getTier(b.packageType, b.membership, b.regMode);
+    const tier = ev.getTier(b.category, b.packageType, b.membership);
 
     // 3. Capacity check
     const stats = await db.getStats();
     if (stats.totalAttendees + tier.pax > ev.capacity) {
       return res.status(409).json({ error: 'Not enough seats remaining', capacity: ev.capacity, seatsLeft: stats.seatsLeft });
+    }
+    if (b.packageType === 'LECTURE_WORKSHOP' && stats.workshopSeatsLeft < 1) {
+      return res.status(409).json({ error: 'The hands-on workshop is full. Please choose the Lecture package.' });
     }
 
     // 4. Duplicate email (primary)
@@ -105,17 +97,6 @@ router.post('/', upload.single('receipt'), async (req, res) => {
         mdcNo:           b.primary.mdcNo?.trim() || null,
         foodPreference:  b.primary.foodPreference || 'Non-vegetarian',
       },
-      ...groupMembers.map(g => ({
-        title:           g.title?.trim() || '',
-        fullName:        g.fullName.trim().toUpperCase(),
-        email:           (g.email || '').trim().toLowerCase(),
-        phoneMobile:     b.primary.phoneMobile?.trim() || null,
-        phoneOffice:     null,
-        institution:     b.primary.institution?.trim() || null,
-        addressPractice: null,
-        mdcNo:           g.mdcNo?.trim() || null,
-        foodPreference:  g.foodPreference || 'Non-vegetarian',
-      })),
     ];
 
     // 6. Registration id + BillPlz bill (if applicable)
@@ -140,10 +121,9 @@ router.post('/', upload.single('receipt'), async (req, res) => {
 
     const registration = {
       id,
-      regMode:       b.regMode,
+      category:      b.category,
       packageType:   b.packageType,
       membership:    b.membership,
-      tierKey:       tier.tierKey,
       categoryLabel: tier.label,
       paxCount:      tier.pax,
       totalAmount:   tier.amount,
@@ -160,7 +140,15 @@ router.post('/', upload.single('receipt'), async (req, res) => {
     };
 
     // 7. Save (transactional)
-    const saved = await db.createRegistration(registration, attendees);
+    let saved;
+    try {
+      saved = await db.createRegistration(registration, attendees);
+    } catch (e) {
+      if (e.code === 'WORKSHOP_FULL') {
+        return res.status(409).json({ error: 'The hands-on workshop is full. Please choose the Lecture package.' });
+      }
+      throw e;
+    }
 
     // 8. Confirmation email — fire-and-forget
     mailer.sendRegistrationConfirmation(saved, saved.attendees[0])

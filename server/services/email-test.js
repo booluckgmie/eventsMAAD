@@ -10,9 +10,9 @@ const qr     = require('./qr');
 const tpl    = require('./email2');
 
 const TEST_REG = {
-  id: 'MAAD27-TEST', regMode: 'SINGLE', packageType: 'COMBO', membership: 'MAP_MEMBER',
-  tierKey: 'MAP_SINGLE', categoryLabel: 'Combo Lecture & Hands-On - MAAD Member',
-  paxCount: 1, totalAmount: 1000, paymentMethod: 'BILLPLZ',
+  id: 'MAAD27-TEST', category: 'PG_GDP', packageType: 'LECTURE_WORKSHOP', membership: 'MAAD_MEMBER',
+  categoryLabel: 'Postgraduate Dental Student / General Dental Practitioner (GDP)',
+  paxCount: 1, totalAmount: 200, paymentMethod: 'BILLPLZ',
   paid: true, billUrl: 'https://www.billplz.com/bills/test',
 };
 

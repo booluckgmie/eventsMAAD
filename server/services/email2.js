@@ -114,7 +114,7 @@ function registrationConfirmation(reg, primary) {
   <div class="id-box">
     <div class="id-lbl">Registration ID</div>
     <div class="id-val">${reg.id}</div>
-    <div class="id-name">${reg.categoryLabel} &nbsp;·&nbsp; ${reg.paxCount} pax</div>
+    <div class="id-name">${reg.categoryLabel} &nbsp;·&nbsp; ${reg.packageType === 'LECTURE_WORKSHOP' ? 'Lecture + Workshop' : 'Lecture'}</div>
   </div>
 
   <div class="info-card">

@@ -18,24 +18,31 @@ const config = {
   email:     process.env.EVENT_EMAIL   || 'maadmalaysia@gmail.com',
   baseUrl:   process.env.FRONTEND_URL  || 'https://events.maad.com.my',
 
-  // ── Package types closed to new registrations ──────────────────
-  // Comma-separated list, e.g. CLOSED_PACKAGES=COMBO or CLOSED_PACKAGES=COMBO,LECTURE_ONLY
-  closedPackages: (process.env.CLOSED_PACKAGES ?? 'COMBO').split(',').map(s => s.trim()).filter(Boolean),
+  // ── Packages ────────────────────────────────────────────────
+  packages: { LECTURE: 'Lecture', LECTURE_WORKSHOP: 'Lecture + Workshop' },
+  // Package types closed to new registrations, comma-separated, e.g. CLOSED_PACKAGES=LECTURE_WORKSHOP
+  closedPackages: (process.env.CLOSED_PACKAGES ?? '').split(',').map(s => s.trim()).filter(Boolean),
+  // Hands-on workshop seats (counted by the database layer)
+  workshopCap: parseInt(process.env.WORKSHOP_CAP || '10', 10),
 
-  // ── Pricing matrix (MYR) ──────────────────────────────────────
-  // packageType -> tierKey -> { label, amount, pax, isGroup }
+  // ── Fee table (MYR), single delegate ───────────────────────────
+  // category -> { label, <package>: { <membership>: amount } }. The server recomputes the
+  // amount on every registration; the browser only displays it. MDSA has no non-member fee.
   pricing: {
-    LECTURE_ONLY: {
-      MAP_SINGLE:       { label: 'Lecture Only - MAAD Member',             amount: parseInt(process.env.FEE_MEMBER        || '400',  10), pax: 1, isGroup: false },
-      NON_MAP_SINGLE:   { label: 'Lecture Only - Non Member',             amount: parseInt(process.env.FEE_NON_MEMBER    || '500',  10), pax: 1, isGroup: false },
-      MAP_GROUP_5:      { label: 'Lecture Only - Group of 5 (MAAD Member)',       amount: parseInt(process.env.FEE_GROUP_MAP     || '1800', 10), pax: 5, isGroup: true },
-      NON_MAP_GROUP_5:  { label: 'Lecture Only - Group of 5 (Non Member)',amount: parseInt(process.env.FEE_GROUP_NON_MAP || '2000', 10), pax: 5, isGroup: true },
+    UG_GAP: {
+      label: 'Undergraduate Dental Student / Graduate Awaiting Posting (GAP)',
+      LECTURE:          { MAAD_MEMBER: 80,  NON_MEMBER: 100 },
+      LECTURE_WORKSHOP: { MAAD_MEMBER: 200, NON_MEMBER: 250 },
     },
-    COMBO: {
-      MAP_SINGLE:       { label: 'Combo Lecture & Hands-On - MAAD Member',              amount: parseInt(process.env.FEE_COMBO_MEMBER       || '1000', 10), pax: 1, isGroup: false },
-      NON_MAP_SINGLE:   { label: 'Combo Lecture & Hands-On - Non Member',              amount: parseInt(process.env.FEE_COMBO_NON_MEMBER   || '1200', 10), pax: 1, isGroup: false },
-      MAP_GROUP_5:      { label: 'Combo Lecture & Hands-On - Group of 5 (MAAD Member)',        amount: parseInt(process.env.FEE_COMBO_GROUP_MAP     || '4500', 10), pax: 5, isGroup: true },
-      NON_MAP_GROUP_5:  { label: 'Combo Lecture & Hands-On - Group of 5 (Non Member)', amount: parseInt(process.env.FEE_COMBO_GROUP_NON_MAP || '5000', 10), pax: 5, isGroup: true },
+    PG_GDP: {
+      label: 'Postgraduate Dental Student / General Dental Practitioner (GDP)',
+      LECTURE:          { MAAD_MEMBER: 100, NON_MEMBER: 150 },
+      LECTURE_WORKSHOP: { MAAD_MEMBER: 200, NON_MEMBER: 250 },
+    },
+    MDSA: {
+      label: 'MDSA Member (must register as MAAD member)',
+      LECTURE:          { MAAD_MEMBER: 50 },
+      LECTURE_WORKSHOP: { MAAD_MEMBER: 200 },
     },
   },
 
@@ -60,20 +67,15 @@ const config = {
   },
 };
 
-/** Look up a pricing tier by packageType + membership + regMode. Throws if invalid. */
-function getTier(packageType, membership, regMode) {
-  if (config.closedPackages.includes(packageType)) {
-    throw new Error(`Registration for ${packageType} is closed`);
-  }
-  const pkg = config.pricing[packageType];
-  if (!pkg) throw new Error(`Invalid package type: ${packageType}`);
-  const isGroup = regMode === 'GROUP';
-  const tierKey = isGroup
-    ? (membership === 'MAP_MEMBER' ? 'MAP_GROUP_5' : 'NON_MAP_GROUP_5')
-    : (membership === 'MAP_MEMBER' ? 'MAP_SINGLE'  : 'NON_MAP_SINGLE');
-  const tier = pkg[tierKey];
-  if (!tier) throw new Error(`Invalid pricing tier: ${packageType}/${tierKey}`);
-  return { tierKey, ...tier };
+/** Price a registration by category + package + membership. Throws if invalid or closed. */
+function getTier(category, packageType, membership) {
+  const fee = config.pricing[category];
+  if (!fee) throw new Error(`Invalid category: ${category}`);
+  if (!config.packages[packageType]) throw new Error(`Invalid package type: ${packageType}`);
+  if (config.closedPackages.includes(packageType)) throw new Error(`Registration for ${packageType} is closed`);
+  const amount = fee[packageType][membership];
+  if (amount === undefined) throw new Error(`Invalid pricing: ${category} requires MAAD membership`);
+  return { tierKey: category, label: fee.label, amount, pax: 1 };
 }
 
 module.exports = { ...config, getTier };

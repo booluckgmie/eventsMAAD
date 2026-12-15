@@ -18,7 +18,7 @@ const ATT = ident(process.env.ATT_TABLE, 'attendees');
 
 // Columns the app reads/writes. testConnection() compares these with the live tables.
 const REQUIRED_COLUMNS = {
-  [REG]: ['id', 'reg_mode', 'package_type', 'membership', 'tier_key', 'category_label', 'pax_count',
+  [REG]: ['id', 'category', 'package_type', 'membership', 'category_label', 'pax_count',
     'total_amount', 'payment_method', 'paid', 'paid_at', 'bill_id', 'bill_url', 'receipt_data',
     'receipt_mime', 'receipt_filename', 'receipt_status', 'consent_tnc', 'consent_pdpa',
     'registered_at', 'updated_at'],
@@ -98,10 +98,9 @@ function registrationRow(r) {
   if (!r) return null;
   return {
     id:             r.id,
-    regMode:        r.reg_mode,
     packageType:    r.package_type,
     membership:     r.membership,
-    tierKey:        r.tier_key,
+    category:       r.category,
     categoryLabel:  r.category_label,
     paxCount:       r.pax_count,
     totalAmount:    Number(r.total_amount),
@@ -122,22 +121,42 @@ function registrationRow(r) {
 }
 
 // Never SELECT receipt_data in list queries (large base64); expose only whether one exists.
-const REG_COLS = `id, reg_mode, package_type, membership, tier_key, category_label, pax_count,
+const REG_COLS = `id, category, package_type, membership, category_label, pax_count,
   total_amount, payment_method, paid, paid_at, bill_id, bill_url, receipt_mime, receipt_filename,
   (receipt_data IS NOT NULL) AS has_receipt, receipt_status, consent_tnc, consent_pdpa,
   registered_at, updated_at`;
 
 // ── CREATE: registration + attendees (one transaction) ───────────
+const WORKSHOP_TAKEN_SQL = `SELECT COUNT(*) AS n FROM ${REG}
+  WHERE package_type = 'LECTURE_WORKSHOP' AND COALESCE(receipt_status, '') <> 'REJECTED'
+    AND (paid = 1 OR payment_method = 'MANUAL_RECEIPT' OR registered_at > NOW() - INTERVAL 60 MINUTE)`;
+
+/** Workshop seats held: paid, manual transfer awaiting review, or an unpaid online bill under 60 min old. */
+async function workshopTaken(conn) {
+  return Number((await rows(WORKSHOP_TAKEN_SQL, [], conn))[0].n);
+}
+
 async function createRegistration(reg, attendees) {
+  const cap = Number(require('../event-config').workshopCap);
   const conn = await getPool().getConnection();
+  let locked = false;
   try {
+    if (reg.packageType === 'LECTURE_WORKSHOP') {
+      // Serialise workshop bookings so concurrent sign-ups cannot exceed the cap.
+      const [[l]] = await conn.query("SELECT GET_LOCK('maad_workshop_seats', 8) AS ok");
+      if (l.ok !== 1) throw new Error('[DB] could not take the workshop seat lock, please retry');
+      locked = true;
+      if (await workshopTaken(conn) >= cap) {
+        const e = new Error('The hands-on workshop is full'); e.code = 'WORKSHOP_FULL'; throw e;
+      }
+    }
     await conn.beginTransaction();
     await conn.query(
-      `INSERT INTO ${REG} (id, reg_mode, package_type, membership, tier_key, category_label, pax_count,
+      `INSERT INTO ${REG} (id, category, package_type, membership, category_label, pax_count,
          total_amount, payment_method, paid, paid_at, bill_id, bill_url, receipt_data, receipt_mime,
          receipt_filename, receipt_status, consent_tnc, consent_pdpa)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [reg.id, reg.regMode, reg.packageType, reg.membership, reg.tierKey, reg.categoryLabel, reg.paxCount,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [reg.id, reg.category, reg.packageType, reg.membership, reg.categoryLabel, reg.paxCount,
        reg.totalAmount, reg.paymentMethod, reg.paid ? 1 : 0, toDate(reg.paidAt),
        reg.billId || null, reg.billUrl || null, reg.receiptData || null, reg.receiptMime || null,
        reg.receiptFilename || null, reg.receiptStatus || null, reg.consentTnc ? 1 : 0, reg.consentPdpa ? 1 : 0]
@@ -156,8 +175,10 @@ async function createRegistration(reg, attendees) {
     await conn.commit();
   } catch (err) {
     await conn.rollback().catch(() => {});
+    if (err.code === 'WORKSHOP_FULL') throw err;
     throw new Error(`[DB] ${err.message}`);
   } finally {
+    if (locked) await conn.query("SELECT RELEASE_LOCK('maad_workshop_seats')").catch(() => {});
     conn.release();
   }
   return findRegistrationById(reg.id);
@@ -282,6 +303,8 @@ async function getStats() {
   const byPackage = {};
   pkg.forEach(p => { byPackage[p.package_type] = Number(p.n); });
   const totalAttendees = Number(atts.total || 0);
+  const wsCap = Number(require('../event-config').workshopCap);
+  const wsTaken = await workshopTaken();
   return {
     totalRegistrations: Number(regs.total || 0),
     totalAttendees,
@@ -292,6 +315,9 @@ async function getStats() {
     pending:     Number(regs.pending || 0),
     checkedIn:   Number(atts.checked_in || 0),
     byPackage,
+    workshopCap: wsCap,
+    workshopTaken: wsTaken,
+    workshopSeatsLeft: Math.max(0, wsCap - wsTaken),
   };
 }
 
@@ -327,7 +353,7 @@ async function testConnection() {
 }
 
 module.exports = {
-  getPool, testConnection, checkSchema,
+  getPool, workshopTaken, testConnection, checkSchema,
   createRegistration, findRegistrationById, findRegistrationByBillId,
   findAllRegistrations, updateRegistration, removeRegistration, findReceiptData,
   findAttendeeById, findAttendeeByQr, searchAttendees, checkinAttendee,

@@ -218,7 +218,7 @@ router.post('/test-email', async (req, res) => {
       });
     }
 
-    const tier = ev.getTier('LECTURE_ONLY', 'MAP_MEMBER', 'SINGLE');
+    const tier = ev.getTier('PG_GDP', 'LECTURE', 'MAAD_MEMBER');
     await mailer.sendTicketWithQR(
       { id: 'TEST-001', categoryLabel: tier.label, totalAmount: tier.amount },
       { id: 1, registrationId: 'TEST-001', fullName: 'Test User', email: to, foodPreference: 'Standard', qrHash: 'TEST' }
