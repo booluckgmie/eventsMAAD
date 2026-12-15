@@ -43,7 +43,6 @@ npm run db:seed     # demo rows (remove before going live)
 npm run db:status   # checks the table layout and prints row counts
 ```
 
-Table creation itself is managed through Supabase migrations (already applied), not this script.
 
 ## Pointing your domain
 
