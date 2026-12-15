@@ -28,7 +28,7 @@ Vercel has no fixed outbound IP, so a cPanel/Plesk database would need Remote My
 | `ADMIN_SECRET_KEY` | A long random string — this is your `/admin` dashboard password |
 | `FRONTEND_URL` | Your final production URL, e.g. `https://events.maad.com.my` (used to build Billplz callback/redirect URLs) |
 | `EVENT_CAPACITY` | `100` (or your actual seat cap) |
-| Event/fee overrides | Optional — see `server/event-config.js` for the full list of `EVENT_*` / `FEE_*` vars; defaults are already set for MMID 2027 |
+| Event/fee overrides | Optional — see `server/event-config.js` for the full list of `EVENT_*` / `FEE_*` vars; defaults are set for the MAAD Lecture 2027 (event text only; set BANK_* and the FEE_* values yourself) |
 
 **None of these should ever be committed to the repo** — they only live in Vercel's encrypted environment variable store.
 

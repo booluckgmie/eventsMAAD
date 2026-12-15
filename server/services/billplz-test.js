@@ -7,12 +7,12 @@ const billplz = require('./billplz');
 const mailer  = require('./email');
 
 const TEST = {
-  id:    'MMID27-TEST-01',
+  id:    'MAAD27-TEST-01',
   name:  'Ahmad Test',
   email: process.env.TEST_EMAIL || 'test@example.com',
   phone: '0123456789',
   fee:   400,
-  categoryLabel: 'Lecture Only - MAP Member (sandbox test)',
+  categoryLabel: 'Lecture Only - MAAD Member (sandbox test)',
 };
 
 (async () => {

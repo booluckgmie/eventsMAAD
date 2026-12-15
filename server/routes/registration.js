@@ -1,4 +1,4 @@
-// server/routes/registration.js — MMID 2027
+// server/routes/registration.js — MAAD Lecture 2027
 'use strict';
 
 const express  = require('express');

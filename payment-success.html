@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Payment Successful | MAP Events — MMID 2027</title>
+    <title>Payment Successful | MAAD Events — MAAD Lecture 2027</title>
     <style>
         * {
             margin: 0;
@@ -247,8 +247,8 @@
 <body>
     <div class="card">
         <div class="card-header">
-            <div class="logo">MAP <span>Events</span></div>
-            <div class="badge">MMID 2027 · Payment Confirmation</div>
+            <div class="logo">MAAD <span>Events</span></div>
+            <div class="badge">MAAD Lecture 2027 · Payment Confirmation</div>
         </div>
 
         <div class="card-body">
@@ -259,7 +259,7 @@
                 </svg>
             </div>
             <h1>Payment Successful! 🎉</h1>
-            <div class="subtitle">Your registration for MMID 2027 is confirmed.</div>
+            <div class="subtitle">Your registration for the MAAD Lecture 2027 is confirmed.</div>
 
             <div class="qr-wrap" id="qrWrap" style="display: none;">
                 <img id="qrImage" src="" width="200" height="200" alt="QR Code">
@@ -271,19 +271,15 @@
 
             <div class="alert">
                 <strong>📧 What's next?</strong>
-                A confirmation email with your QR code and event details has been sent to your inbox. Please present the QR code at the registration desk on 10–12 July 2026.
-            </div>
-
-            <div class="btn-group">
-                <a href="https://maad.com.my/jsc2026.html" class="btn-outline">📅 View Programme</a>
+                A confirmation email with your QR code and event details has been sent to your inbox. Please present the QR code at the registration desk on <span id="evDate">the event day</span>.
             </div>
 
             <div class="footer">
-                For any assistance, contact us at <a href="mailto:maprostho@gmail.com" style="color:#0f1e36;">maprostho@gmail.com</a>
+                For any assistance, contact us at <a id="evEmail" href="#" style="color:#0f1e36;">the organising committee</a>
             </div>
 				<div>
 		<div class="container">
-        <div class="logo">MAP <span>Events</span></div>
+        <div class="logo">MAAD <span>Events</span></div>
         <div class="spinner"></div>
         <p>Redirecting to the registration page...</p>
         <div class="countdown">Please wait <span id="seconds">5</span> seconds</div>
@@ -318,7 +314,7 @@
             } else if (billId) {
                 document.getElementById('regId').innerHTML = `<span style="font-family: monospace;">${billId}</span><span style="font-size: 11px; margin-left: 8px;">(bill reference)</span>`;
             } else {
-                document.getElementById('regId').innerText = 'MMID27-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+                document.getElementById('regId').innerText = 'MAAD27-' + Math.random().toString(36).substring(2, 10).toUpperCase();
             }
 
             if (regEmail) {
@@ -326,7 +322,7 @@
             } else {
                 // Try to get from sessionStorage
                 try {
-                    const regData = sessionStorage.getItem('jsc2026_registration');
+                    const regData = sessionStorage.getItem('maad2027_registration');
                     if (regData) {
                         const data = JSON.parse(regData);
                         if (data.email) document.getElementById('regEmail').innerText = data.email;
@@ -337,11 +333,11 @@
                             document.getElementById('qrWrap').style.display = 'block';
                         }
                         // Clear after use
-                        sessionStorage.removeItem('jsc2026_registration');
+                        sessionStorage.removeItem('maad2027_registration');
                     } else {
                         document.getElementById('regEmail').innerHTML = 'registered email';
-                        document.getElementById('regCat').innerText = 'MAP Member';
-                        document.getElementById('regAmount').innerHTML = 'RM 550';
+                        document.getElementById('regCat').innerText = '—';
+                        document.getElementById('regAmount').innerHTML = '—';
                     }
                 } catch(e) {
                     console.warn("Could not retrieve session data", e);
@@ -365,9 +361,13 @@
                 infoDiv.appendChild(noteRow);
             }
         })();
+    
     </script>
-
-
-
+    <script>
+        fetch('/api/event').then(r => r.json()).then(ev => {
+            if (ev.date) document.getElementById('evDate').textContent = ev.date;
+            if (ev.email) { const a = document.getElementById('evEmail'); a.textContent = ev.email; a.href = 'mailto:' + ev.email; }
+        }).catch(() => {});
+    </script>
 </body>
 </html>

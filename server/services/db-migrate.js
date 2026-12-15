@@ -17,8 +17,8 @@ function qrHash(regId, idx) {
 const SEEDS = [
   {
     reg: {
-      id: 'MMID27-1001', reg_mode: 'SINGLE', package_type: 'COMBO', membership: 'MAP_MEMBER',
-      tier_key: 'MAP_SINGLE', category_label: 'Combo Lecture & Hands-On - MAP Member',
+      id: 'MAAD27-1001', reg_mode: 'SINGLE', package_type: 'COMBO', membership: 'MAP_MEMBER',
+      tier_key: 'MAP_SINGLE', category_label: 'Combo Lecture & Hands-On - MAAD Member',
       pax_count: 1, total_amount: 1000.00, payment_method: 'BILLPLZ',
       paid: true, bill_id: 'BILL-883210', bill_url: 'https://www.billplz.com/bills/883210',
       consent_tnc: true, consent_pdpa: true,
@@ -29,7 +29,7 @@ const SEEDS = [
   },
   {
     reg: {
-      id: 'MMID27-1002', reg_mode: 'GROUP', package_type: 'LECTURE_ONLY', membership: 'NON_MEMBER',
+      id: 'MAAD27-1002', reg_mode: 'GROUP', package_type: 'LECTURE_ONLY', membership: 'NON_MEMBER',
       tier_key: 'NON_MAP_GROUP_5', category_label: 'Lecture Only - Group of 5 (Non Member)',
       pax_count: 5, total_amount: 2000.00, payment_method: 'MANUAL_RECEIPT',
       paid: false, receipt_status: 'PENDING',

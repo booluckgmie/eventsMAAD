@@ -20,7 +20,7 @@ function getTransport() {
 }
 
 function from() {
-  return `"${process.env.EMAIL_FROM_NAME || 'MAP Events'}" <${process.env.GMAIL_USER}>`;
+  return `"${process.env.EMAIL_FROM_NAME || 'MAAD Events'}" <${process.env.GMAIL_USER}>`;
 }
 
 async function verifyConnection() {
@@ -41,7 +41,7 @@ async function sendRegistrationConfirmation(reg, primary) {
     from:    from(),
     to:      primary.email,
     replyTo: process.env.EMAIL_REPLY_TO || process.env.GMAIL_USER,
-    subject: `[MMID 2027] Registration Received — ${reg.id}`,
+    subject: `[MAAD Lecture 2027] Registration Received — ${reg.id}`,
     html,
   });
   console.log('[EMAIL] ✓ Confirmation sent:', primary.email);
@@ -56,7 +56,7 @@ async function sendTicketWithQR(reg, attendee) {
     from:    from(),
     to:      attendee.email,
     replyTo: process.env.EMAIL_REPLY_TO || process.env.GMAIL_USER,
-    subject: `[MMID 2027] ✓ Your Ticket & QR Code (${reg.id})`,
+    subject: `[MAAD Lecture 2027] ✓ Your Ticket & QR Code (${reg.id})`,
     html,
     attachments: [{
       filename:    `QR-${reg.id}-${attendee.id}.png`,
@@ -85,7 +85,7 @@ async function sendPaymentReminder(reg, primary) {
     from:    from(),
     to:      primary.email,
     replyTo: process.env.EMAIL_REPLY_TO || process.env.GMAIL_USER,
-    subject: `[MMID 2027] ⏳ Payment Reminder — ${reg.id}`,
+    subject: `[MAAD Lecture 2027] ⏳ Payment Reminder — ${reg.id}`,
     html,
   });
   console.log('[EMAIL] ✓ Reminder sent:', primary.email);
@@ -97,7 +97,7 @@ async function sendReceiptRejected(reg, primary) {
     from:    from(),
     to:      primary.email,
     replyTo: process.env.EMAIL_REPLY_TO || process.env.GMAIL_USER,
-    subject: `[MMID 2027] Payment Receipt Not Verified — ${reg.id}`,
+    subject: `[MAAD Lecture 2027] Payment Receipt Not Verified — ${reg.id}`,
     html,
   });
   console.log('[EMAIL] ✓ Rejection notice sent:', primary.email);

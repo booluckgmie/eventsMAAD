@@ -118,7 +118,7 @@ async function createBill({ id, name, email, phone, fee, categoryLabel }) {
   }
 
   const baseUrl = process.env.FRONTEND_URL || 'https://events.maad.com.my';
-  const desc = `MMID 2027 - ${categoryLabel}`.slice(0, 200);
+  const desc = `MAAD Lecture 2027 - ${categoryLabel}`.slice(0, 200);
 
   const body = {
     collection_id: COLLECTION_ID,

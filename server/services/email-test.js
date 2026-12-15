@@ -10,19 +10,19 @@ const qr     = require('./qr');
 const tpl    = require('./email2');
 
 const TEST_REG = {
-  id: 'MMID27-TEST', regMode: 'SINGLE', packageType: 'COMBO', membership: 'MAP_MEMBER',
-  tierKey: 'MAP_SINGLE', categoryLabel: 'Combo Lecture & Hands-On - MAP Member',
+  id: 'MAAD27-TEST', regMode: 'SINGLE', packageType: 'COMBO', membership: 'MAP_MEMBER',
+  tierKey: 'MAP_SINGLE', categoryLabel: 'Combo Lecture & Hands-On - MAAD Member',
   paxCount: 1, totalAmount: 1000, paymentMethod: 'BILLPLZ',
   paid: true, billUrl: 'https://www.billplz.com/bills/test',
 };
 
 const TEST_ATTENDEE = {
-  id: 1, registrationId: 'MMID27-TEST', isPrimary: true, title: 'Dr',
+  id: 1, registrationId: 'MAAD27-TEST', isPrimary: true, title: 'Dr',
   fullName: 'Ahmad Najmi bin Ariffin', email: process.env.TEST_EMAIL || process.env.GMAIL_USER,
   nricPassport: '880101-01-1234', foodPreference: 'Halal / Standard', qrHash: 'TEST-QR-HASH',
 };
 
-const TEST_PENDING_REG = { ...TEST_REG, id: 'MMID27-PEND', paid: false, billUrl: 'https://www.billplz.com/bills/pending' };
+const TEST_PENDING_REG = { ...TEST_REG, id: 'MAAD27-PEND', paid: false, billUrl: 'https://www.billplz.com/bills/pending' };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

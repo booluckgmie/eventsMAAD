@@ -264,9 +264,9 @@ async function emailExists(email) {
 
 async function nextId() {
   const r = await rows(
-    `SELECT COALESCE(MAX(CAST(SUBSTRING(id, 8) AS UNSIGNED)), 1000) AS m FROM ${REG} WHERE id LIKE 'MMID27-%'`
+    `SELECT COALESCE(MAX(CAST(SUBSTRING(id, 8) AS UNSIGNED)), 1000) AS m FROM ${REG} WHERE id LIKE 'MAAD27-%'`
   );
-  return 'MMID27-' + (Number(r[0].m) + 1);
+  return 'MAAD27-' + (Number(r[0].m) + 1);
 }
 
 // ── STATS (dashboard) ─────────────────────────────────────────

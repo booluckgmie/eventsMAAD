@@ -16,7 +16,7 @@ function buildPayload(attendee) {
     qr:    attendee.qrHash,
     id:    attendee.registrationId,
     name:  attendee.fullName,
-    event: 'MMID2027',
+    event: 'MAAD2027',
     v:     1,
   });
 }

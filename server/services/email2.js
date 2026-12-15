@@ -1,4 +1,4 @@
-// server/services/email2.js — MMID 2027 email templates
+// server/services/email2.js — MAAD Lecture 2027 email templates
 // All event values read from process.env via event-config
 'use strict';
 
@@ -63,7 +63,7 @@ const wrap = (body) => {
 <body>
 <div class="shell">
 <div class="hdr">
-  <div class="hdr-logo">MAP <span>Events</span></div>
+  <div class="hdr-logo">MAAD <span>Events</span></div>
   <div class="hdr-tag">${e.short}</div>
 </div>
 ${body}

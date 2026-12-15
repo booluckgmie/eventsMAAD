@@ -15,7 +15,7 @@
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 
 CREATE TABLE IF NOT EXISTS `registrations` (
-  `id`               varchar(20)  NOT NULL,                         -- MMID27-1001
+  `id`               varchar(20)  NOT NULL,                         -- MAAD27-1001
   `reg_mode`         enum('SINGLE','GROUP') NOT NULL,
   `package_type`     enum('LECTURE_ONLY','COMBO') NOT NULL,
   `membership`       enum('MAP_MEMBER','NON_MEMBER') NOT NULL,
