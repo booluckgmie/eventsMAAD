@@ -9,8 +9,10 @@
 --     that keep the person's details in `attendees` can be inserted;
 --   * makes the email unique per event instead of unique across all events;
 --   * creates `attendees` if it does not exist.
--- Old rows are not changed or deleted. Safe to run more than once.
--- Needs MariaDB 10.5+ (ADD COLUMN IF NOT EXISTS).
+-- Old rows are not changed or deleted.
+-- Plain ALTER statements: works on MySQL 5.7/8 and any MariaDB. Run it ONCE, on the
+-- old flat JSC 2026 table (sql/setup.sql layout). A second run stops with
+-- "Duplicate column name"; that means it already worked.
 -- ============================================================================
 
 -- 1. Same charset/collation as `attendees` so the two tables join cleanly.
@@ -18,41 +20,33 @@ ALTER TABLE `registrations` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_uni
 
 -- 2. Legacy columns that new rows do not fill.
 ALTER TABLE `registrations`
-  MODIFY COLUMN IF EXISTS `id`    varchar(20)  NOT NULL,
-  MODIFY COLUMN IF EXISTS `name`  varchar(255) NULL,
-  MODIFY COLUMN IF EXISTS `email` varchar(255) NULL,
-  MODIFY COLUMN IF EXISTS `phone` varchar(30)  NULL,
-  MODIFY COLUMN IF EXISTS `cat`   varchar(40)  NULL;
+  MODIFY COLUMN `id`    varchar(20)  NOT NULL,
+  MODIFY COLUMN `name`  varchar(255) NULL,
+  MODIFY COLUMN `email` varchar(255) NULL,
+  MODIFY COLUMN `phone` varchar(30)  NULL,
+  MODIFY COLUMN `cat`   varchar(40)  NULL;
 
 -- 3. New columns.
 ALTER TABLE `registrations`
-  ADD COLUMN IF NOT EXISTS `event_code`       varchar(30)  NOT NULL DEFAULT 'JSC2026' AFTER `id`,
-  ADD COLUMN IF NOT EXISTS `category`         varchar(40)  NULL,
-  ADD COLUMN IF NOT EXISTS `package_type`     varchar(40)  NULL,
-  ADD COLUMN IF NOT EXISTS `membership`       varchar(30)  NULL,
-  ADD COLUMN IF NOT EXISTS `category_label`   varchar(120) NULL,
-  ADD COLUMN IF NOT EXISTS `pax_count`        tinyint(4)   NOT NULL DEFAULT 1,
-  ADD COLUMN IF NOT EXISTS `total_amount`     decimal(8,2) NOT NULL DEFAULT 0.00,
-  ADD COLUMN IF NOT EXISTS `payment_method`   varchar(30)  NULL,
-  ADD COLUMN IF NOT EXISTS `paid`             tinyint(1)   NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS `paid_at`          datetime     NULL,
-  ADD COLUMN IF NOT EXISTS `bill_id`          varchar(100) NULL,
-  ADD COLUMN IF NOT EXISTS `bill_url`         varchar(500) NULL,
-  ADD COLUMN IF NOT EXISTS `receipt_data`     longtext     NULL,
-  ADD COLUMN IF NOT EXISTS `receipt_mime`     varchar(60)  NULL,
-  ADD COLUMN IF NOT EXISTS `receipt_filename` varchar(250) NULL,
-  ADD COLUMN IF NOT EXISTS `receipt_status`   varchar(20)  NULL,
-  ADD COLUMN IF NOT EXISTS `consent_tnc`      tinyint(1)   NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS `consent_pdpa`     tinyint(1)   NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS `registered_at`    datetime     NOT NULL DEFAULT current_timestamp(),
-  ADD COLUMN IF NOT EXISTS `updated_at`       datetime     NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp();
+  ADD COLUMN `event_code`       varchar(30)  NOT NULL DEFAULT 'JSC2026' AFTER `id`,
+  ADD COLUMN `category`         varchar(40)  NULL,
+  ADD COLUMN `package_type`     varchar(40)  NULL,
+  ADD COLUMN `membership`       varchar(30)  NULL,
+  ADD COLUMN `category_label`   varchar(120) NULL,
+  ADD COLUMN `pax_count`        tinyint(4)   NOT NULL DEFAULT 1,
+  ADD COLUMN `total_amount`     decimal(8,2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN `payment_method`   varchar(30)  NULL,
+  ADD COLUMN `receipt_data`     longtext     NULL,
+  ADD COLUMN `receipt_mime`     varchar(60)  NULL,
+  ADD COLUMN `receipt_filename` varchar(250) NULL,
+  ADD COLUMN `receipt_status`   varchar(20)  NULL;
 
 -- 4. Indexes. Email is unique per event (NULL emails, used by new rows, never clash).
 ALTER TABLE `registrations`
-  DROP INDEX IF EXISTS `uq_email`,
-  ADD UNIQUE INDEX IF NOT EXISTS `uq_reg_event_email` (`event_code`, `email`),
-  ADD INDEX IF NOT EXISTS `idx_reg_event`  (`event_code`),
-  ADD INDEX IF NOT EXISTS `idx_reg_bill`   (`bill_id`);
+  DROP INDEX `uq_email`,
+  ADD UNIQUE INDEX `uq_reg_event_email` (`event_code`, `email`),
+  ADD INDEX `idx_reg_event` (`event_code`),
+  ADD INDEX `idx_reg_bill`  (`bill_id`);
 
 -- 5. Delegates (one row per person, one QR hash each).
 CREATE TABLE IF NOT EXISTS `attendees` (
