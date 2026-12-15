@@ -5,24 +5,23 @@
 -- phpMyAdmin -> select the database -> SQL tab -> paste -> Go.
 -- Safe to re-run (CREATE TABLE IF NOT EXISTS). It never drops anything.
 --
--- WARNING: if `registrations` already exists with the old flat JSC 2026 layout
--- (sql/setup.sql: columns name, cat, fee, ic ...), this file will NOT change it
--- and the app will refuse to start (the startup check lists the missing columns).
--- In that case set REG_TABLE / ATT_TABLE in .env to other names, or back the old
--- table up and rename it first.
+-- FRESH database only. If `registrations` already exists with the old flat JSC 2026
+-- layout (columns name, cat, fee, ic ...), run sql/migrate-append-events.sql instead:
+-- it adds the new columns to that table and keeps the old rows.
 -- ============================================================================
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 
 CREATE TABLE IF NOT EXISTS `registrations` (
   `id`               varchar(20)  NOT NULL,                         -- MAAD27-1001
-  `category`         enum('UG_GAP','PG_GDP','MDSA') NOT NULL,
-  `package_type`     enum('LECTURE','LECTURE_WORKSHOP') NOT NULL,
-  `membership`       enum('MAAD_MEMBER','NON_MEMBER') NOT NULL,
+  `event_code`       varchar(30)  NOT NULL,                         -- MAAD2027 (one table, many events)
+  `category`         varchar(40)  NOT NULL,
+  `package_type`     varchar(40)  NOT NULL,
+  `membership`       varchar(30)  NOT NULL,
   `category_label`   varchar(120) NOT NULL,
   `pax_count`        tinyint(4)   NOT NULL DEFAULT 1,                -- always 1 (no group rate)
   `total_amount`     decimal(8,2) NOT NULL DEFAULT 0.00,
-  `payment_method`   enum('BILLPLZ','MANUAL_RECEIPT') NOT NULL,
+  `payment_method`   varchar(30)  NOT NULL,
   `paid`             tinyint(1)   NOT NULL DEFAULT 0,
   `paid_at`          datetime     DEFAULT NULL,
   `bill_id`          varchar(100) DEFAULT NULL,
@@ -30,14 +29,13 @@ CREATE TABLE IF NOT EXISTS `registrations` (
   `receipt_data`     longtext     DEFAULT NULL,                     -- base64 of the uploaded slip (max 5 MB file)
   `receipt_mime`     varchar(60)  DEFAULT NULL,
   `receipt_filename` varchar(250) DEFAULT NULL,
-  `receipt_status`   enum('PENDING','APPROVED','REJECTED') DEFAULT NULL,
+  `receipt_status`   varchar(20)  DEFAULT NULL,
   `consent_tnc`      tinyint(1)   NOT NULL DEFAULT 0,
   `consent_pdpa`     tinyint(1)   NOT NULL DEFAULT 0,
   `registered_at`    datetime     NOT NULL DEFAULT current_timestamp(),
   `updated_at`       datetime     NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
-  CONSTRAINT `chk_reg_pax` CHECK (`pax_count` = 1),
-  CONSTRAINT `chk_reg_mdsa_member` CHECK (`category` <> 'MDSA' OR `membership` = 'MAAD_MEMBER'),
+  KEY `idx_reg_event`  (`event_code`),
   KEY `idx_reg_bill`   (`bill_id`),
   KEY `idx_reg_status` (`paid`,`receipt_status`),
   KEY `idx_reg_pkg`    (`package_type`),

@@ -16,9 +16,16 @@ const ident = (v, d) => {
 const REG = ident(process.env.REG_TABLE, 'registrations');
 const ATT = ident(process.env.ATT_TABLE, 'attendees');
 
+// One `registrations` table holds every event. Rows of this event carry EVENT_CODE_DB in
+// registrations.event_code and ids start with ID_PREFIX; other events' rows are never read or changed.
+// For the next event set EVENT_SLUG and ID_PREFIX (e.g. MAAD2028 / MAAD28) and deploy.
+const EVT = String(process.env.EVENT_SLUG || 'MAAD2027').trim();
+const PFX = String(process.env.ID_PREFIX || 'MAAD27').trim();
+if (!/^[A-Za-z0-9_-]+$/.test(EVT) || !/^[A-Za-z0-9]+$/.test(PFX)) throw new Error('[DB] invalid EVENT_SLUG / ID_PREFIX');
+
 // Columns the app reads/writes. testConnection() compares these with the live tables.
 const REQUIRED_COLUMNS = {
-  [REG]: ['id', 'category', 'package_type', 'membership', 'category_label', 'pax_count',
+  [REG]: ['id', 'event_code', 'category', 'package_type', 'membership', 'category_label', 'pax_count',
     'total_amount', 'payment_method', 'paid', 'paid_at', 'bill_id', 'bill_url', 'receipt_data',
     'receipt_mime', 'receipt_filename', 'receipt_status', 'consent_tnc', 'consent_pdpa',
     'registered_at', 'updated_at'],
@@ -128,12 +135,12 @@ const REG_COLS = `id, category, package_type, membership, category_label, pax_co
 
 // ── CREATE: registration + attendees (one transaction) ───────────
 const WORKSHOP_TAKEN_SQL = `SELECT COUNT(*) AS n FROM ${REG}
-  WHERE package_type = 'LECTURE_WORKSHOP' AND COALESCE(receipt_status, '') <> 'REJECTED'
+  WHERE event_code = ? AND package_type = 'LECTURE_WORKSHOP' AND COALESCE(receipt_status, '') <> 'REJECTED'
     AND (paid = 1 OR payment_method = 'MANUAL_RECEIPT' OR registered_at > NOW() - INTERVAL 60 MINUTE)`;
 
 /** Workshop seats held: paid, manual transfer awaiting review, or an unpaid online bill under 60 min old. */
 async function workshopTaken(conn) {
-  return Number((await rows(WORKSHOP_TAKEN_SQL, [], conn))[0].n);
+  return Number((await rows(WORKSHOP_TAKEN_SQL, [EVT], conn))[0].n);
 }
 
 async function createRegistration(reg, attendees) {
@@ -152,11 +159,11 @@ async function createRegistration(reg, attendees) {
     }
     await conn.beginTransaction();
     await conn.query(
-      `INSERT INTO ${REG} (id, category, package_type, membership, category_label, pax_count,
+      `INSERT INTO ${REG} (id, event_code, category, package_type, membership, category_label, pax_count,
          total_amount, payment_method, paid, paid_at, bill_id, bill_url, receipt_data, receipt_mime,
          receipt_filename, receipt_status, consent_tnc, consent_pdpa)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [reg.id, reg.category, reg.packageType, reg.membership, reg.categoryLabel, reg.paxCount,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [reg.id, EVT, reg.category, reg.packageType, reg.membership, reg.categoryLabel, reg.paxCount,
        reg.totalAmount, reg.paymentMethod, reg.paid ? 1 : 0, toDate(reg.paidAt),
        reg.billId || null, reg.billUrl || null, reg.receiptData || null, reg.receiptMime || null,
        reg.receiptFilename || null, reg.receiptStatus || null, reg.consentTnc ? 1 : 0, reg.consentPdpa ? 1 : 0]
@@ -207,12 +214,12 @@ async function findRegistrationByBillId(billId) {
 
 // ── FIND ALL registrations (with nested attendees) ───────────────
 async function findAllRegistrations(filter = {}) {
-  const where = [], params = [];
+  const where = ['event_code = ?'], params = [EVT];
   if (filter.paid          !== undefined) { where.push('paid = ?');           params.push(filter.paid ? 1 : 0); }
   if (filter.packageType   !== undefined) { where.push('package_type = ?');   params.push(filter.packageType); }
   if (filter.receiptStatus !== undefined) { where.push('receipt_status = ?'); params.push(filter.receiptStatus); }
   const regs = await rows(
-    `SELECT ${REG_COLS} FROM ${REG}${where.length ? ' WHERE ' + where.join(' AND ') : ''} ORDER BY registered_at DESC`,
+    `SELECT ${REG_COLS} FROM ${REG} WHERE ${where.join(' AND ')} ORDER BY registered_at DESC`,
     params
   );
   if (!regs.length) return [];
@@ -257,17 +264,19 @@ async function findAttendeeById(attendeeId) {
 }
 
 async function findAttendeeByQr(qrHash) {
-  const r = await rows(`SELECT * FROM ${ATT} WHERE qr_hash = ? LIMIT 1`, [qrHash]);
+  const r = await rows(`SELECT a.* FROM ${ATT} a JOIN ${REG} r ON r.id = a.registration_id
+     WHERE a.qr_hash = ? AND r.event_code = ? LIMIT 1`, [qrHash, EVT]);
   return attendeeRow(r[0]) || null;
 }
 
 async function searchAttendees(term) {
   const like = `%${String(term).replace(/[\\%_]/g, '\\$&')}%`;
   const r = await rows(
-    `SELECT * FROM ${ATT}
-     WHERE full_name LIKE ? OR nric_passport LIKE ? OR mdc_no LIKE ? OR registration_id LIKE ?
+    `SELECT a.* FROM ${ATT} a JOIN ${REG} r ON r.id = a.registration_id
+     WHERE r.event_code = ?
+       AND (a.full_name LIKE ? OR a.nric_passport LIKE ? OR a.mdc_no LIKE ? OR a.registration_id LIKE ?)
      LIMIT 20`,
-    [like, like, like, like]
+    [EVT, like, like, like, like]
   );
   return r.map(attendeeRow);
 }
@@ -279,15 +288,17 @@ async function checkinAttendee(attendeeId, mode) {
 }
 
 async function emailExists(email) {
-  const r = await rows(`SELECT id FROM ${ATT} WHERE email = ? LIMIT 1`, [email.toLowerCase()]);
+  const r = await rows(`SELECT a.id FROM ${ATT} a JOIN ${REG} r ON r.id = a.registration_id
+     WHERE a.email = ? AND r.event_code = ? LIMIT 1`, [email.toLowerCase(), EVT]);
   return r.length > 0;
 }
 
 async function nextId() {
   const r = await rows(
-    `SELECT COALESCE(MAX(CAST(SUBSTRING(id, 8) AS UNSIGNED)), 1000) AS m FROM ${REG} WHERE id LIKE 'MAAD27-%'`
+    `SELECT COALESCE(MAX(CAST(SUBSTRING(id, ?) AS UNSIGNED)), 1000) AS m FROM ${REG} WHERE id LIKE ?`,
+    [PFX.length + 2, PFX + '-%']
   );
-  return 'MAAD27-' + (Number(r[0].m) + 1);
+  return PFX + '-' + (Number(r[0].m) + 1);
 }
 
 // ── STATS (dashboard) ─────────────────────────────────────────
@@ -296,9 +307,10 @@ async function getStats() {
   const [[regs], [atts], pkg] = await Promise.all([
     rows(`SELECT COUNT(*) AS total, SUM(paid = 1) AS paid,
                  COALESCE(SUM(CASE WHEN paid = 1 THEN total_amount END), 0) AS revenue,
-                 SUM(receipt_status = 'PENDING') AS pending FROM ${REG}`),
-    rows(`SELECT COUNT(*) AS total, SUM(checked_in = 1) AS checked_in FROM ${ATT}`),
-    rows(`SELECT package_type, COUNT(*) AS n FROM ${REG} GROUP BY package_type`),
+                 SUM(receipt_status = 'PENDING') AS pending FROM ${REG} WHERE event_code = ?`, [EVT]),
+    rows(`SELECT COUNT(*) AS total, SUM(a.checked_in = 1) AS checked_in FROM ${ATT} a
+          JOIN ${REG} r ON r.id = a.registration_id WHERE r.event_code = ?`, [EVT]),
+    rows(`SELECT package_type, COUNT(*) AS n FROM ${REG} WHERE event_code = ? GROUP BY package_type`, [EVT]),
   ]);
   const byPackage = {};
   pkg.forEach(p => { byPackage[p.package_type] = Number(p.n); });
@@ -331,7 +343,7 @@ async function checkSchema() {
     if (!live.length) { problems.push(`table ${name} does not exist (run sql/schema.mariadb.sql)`); continue; }
     const have = new Set(live.map(c => c.COLUMN_NAME));
     const missing = cols.filter(c => !have.has(c));
-    if (missing.length) problems.push(`table ${name} is missing columns: ${missing.join(', ')}`);
+    if (missing.length) problems.push(`table ${name} is missing columns: ${missing.join(', ')} (run sql/migrate-append-events.sql)`);
   }
   return problems;
 }
@@ -344,7 +356,7 @@ async function testConnection() {
       console.error('[DB] ✗ Connected, but schema does not match the app:\n  - ' + problems.join('\n  - '));
       return false;
     }
-    console.log(`[DB] ✓ MariaDB connected (${process.env.DB_NAME}: ${REG}, ${ATT})`);
+    console.log(`[DB] ✓ MariaDB connected (${process.env.DB_NAME}: ${REG}, ${ATT}; event ${EVT}, ids ${PFX}-)`);
     return true;
   } catch (err) {
     console.error('[DB] ✗ MariaDB connection failed:', err.message);
