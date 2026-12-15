@@ -1,0 +1,16 @@
+{
+  "name": "maad-lecture-series-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MAAD Lecture Series 2027 \u2014 registration site, admin dashboard and API",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0",
+    "qrcode": "^1.5.4"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

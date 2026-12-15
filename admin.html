@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-white text-slate-900">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMID 2027 — Operations Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            brand: { 50:'#f0f6ff',100:'#e0edff',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',900:'#1e3a8a',950:'#0f172a' },
+            accent: { 500:'#06b6d4',600:'#0891b2' }
+        } } } }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(15, 23, 42, 0.08); box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
+        .glass-card { background: rgba(248, 250, 252, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(15, 23, 42, 0.06); }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased">
+
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-500 flex items-center justify-center text-white font-bold text-lg"><i class="fa-solid fa-chart-line"></i></div>
+                <div><span class="font-bold text-lg text-slate-900 tracking-tight">MAP Events — Operations</span><span class="block text-xs text-slate-500 font-medium">MMID 2027 Dashboard</span></div>
+            </div>
+            <button onclick="clearAdminKey()" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1 rounded border border-slate-200 hover:border-rose-900"><i class="fa-solid fa-right-from-bracket mr-1"></i>Sign out</button>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6">
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-chart-line text-brand-400"></i> Registration Dashboard</h1>
+                <p class="text-xs text-slate-500">Review registrations, verify payment receipts, and manage delegate tickets.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="exportToCSV()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-300"><i class="fa-solid fa-file-csv text-emerald-400"></i> Export CSV</button>
+                <button onclick="sendReminders()" class="px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-lg"><i class="fa-solid fa-bell"></i> Send Reminders</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card p-4 rounded-2xl border border-slate-200">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Total Registered</span><span class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center text-xs"><i class="fa-solid fa-users"></i></span></div>
+                <div class="mt-2 flex items-baseline gap-2"><span id="metric-total-registrations" class="text-2xl font-bold text-slate-900">0</span><span id="metric-total-attendees" class="text-xs text-slate-500">(0 attendees)</span></div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl border border-slate-200">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Paid & Confirmed</span><span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-circle-check"></i></span></div>
+                <div class="mt-2 flex items-baseline gap-2"><span id="metric-paid-count" class="text-2xl font-bold text-emerald-400">0</span><span id="metric-total-revenue" class="text-xs text-slate-500">RM 0</span></div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl border border-slate-200">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Pending Verification</span><span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-700 flex items-center justify-center text-xs"><i class="fa-solid fa-clock"></i></span></div>
+                <div class="mt-2 flex items-baseline gap-2"><span id="metric-pending-count" class="text-2xl font-bold text-amber-700">0</span><span class="text-[10px] text-amber-700/80">Manual Receipt Uploads</span></div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl border border-slate-200">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Checked In Onsite</span><span class="w-8 h-8 rounded-lg bg-accent-500/20 text-accent-400 flex items-center justify-center text-xs"><i class="fa-solid fa-user-check"></i></span></div>
+                <div class="mt-2 flex items-baseline gap-2"><span id="metric-checkedin-count" class="text-2xl font-bold text-accent-400">0</span><span id="metric-checkin-pct" class="text-xs text-slate-500">(0%)</span></div>
+            </div>
+        </div>
+
+        <div class="glass-panel p-4 rounded-2xl border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="relative w-full md:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-xs text-slate-400"></i>
+                <input type="text" id="dash-search" placeholder="Search Ref, Name, Email, NRIC, MDC..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 outline-none">
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <select id="dash-filter-status" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none">
+                    <option value="ALL">All Payment Statuses</option>
+                    <option value="PAID">Paid / Confirmed</option>
+                    <option value="PENDING">Pending Verification</option>
+                    <option value="REJECTED">Rejected</option>
+                    <option value="AWAITING_PAYMENT">Awaiting Payment (Billplz)</option>
+                </select>
+                <select id="dash-filter-package" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none">
+                    <option value="ALL">All Packages</option>
+                    <option value="LECTURE_ONLY">Lecture Only</option>
+                    <option value="COMBO">Combo (2-Day)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl border border-slate-200 overflow-hidden shadow-xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-white/90 text-slate-500 font-semibold uppercase tracking-wider text-[10px] border-b border-slate-200">
+                        <tr>
+                            <th class="py-3.5 px-4">Ref ID / Date</th>
+                            <th class="py-3.5 px-4">Primary Delegate</th>
+                            <th class="py-3.5 px-4">Package</th>
+                            <th class="py-3.5 px-4">Pax</th>
+                            <th class="py-3.5 px-4">Amount</th>
+                            <th class="py-3.5 px-4">Method</th>
+                            <th class="py-3.5 px-4">Status</th>
+                            <th class="py-3.5 px-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-table-body" class="divide-y divide-slate-200 font-mono"></tbody>
+                </table>
+            </div>
+            <div id="table-empty-state" class="hidden p-8 text-center text-slate-400 space-y-2">
+                <i class="fa-solid fa-folder-open text-3xl"></i><p class="text-xs">No registration records found matching the filters.</p>
+            </div>
+        </div>
+
+        <div class="glass-panel w-full max-w-xl p-4 rounded-2xl border border-slate-200 space-y-3">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> Legend — Status & Actions</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold w-fit"><i class="fa-solid fa-check mr-1"></i>PAID</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/20 text-[10px] font-bold w-fit"><i class="fa-solid fa-clock mr-1"></i>VERIFY</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold w-fit">REJECTED</span>
+                <span class="px-2 py-0.5 rounded bg-slate-700/50 text-slate-600 border border-slate-600 text-[10px] font-bold w-fit">AWAITING PAY</span>
+            </div>
+            <ul class="text-[11px] text-slate-500 space-y-1 font-sans">
+                <li><span class="font-semibold text-slate-700">PAID</span> — payment confirmed, tickets issued.</li>
+                <li><span class="font-semibold text-amber-700">VERIFY</span> — manual bank transfer receipt awaiting your review.</li>
+                <li><span class="font-semibold text-rose-400">REJECTED</span> — manual receipt was rejected.</li>
+                <li><span class="font-semibold text-slate-600">AWAITING PAY</span> — unpaid Billplz bill; click it to open the payment link in a new tab.</li>
+            </ul>
+            <div class="border-t border-slate-200 pt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-500 font-sans">
+                <span class="px-2 py-1 bg-brand-500/20 text-brand-300 rounded text-[11px] font-sans font-semibold border border-brand-500/30 w-fit">Verify</span>
+                <span><span class="font-semibold text-slate-700">Billplz payments only</span> — re-checks the bill status and issues tickets if paid. Usually automatic; only needed if a paid bill is stuck as AWAITING PAY.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-500 font-sans">
+                <span class="px-2 py-1 bg-amber-500/20 text-amber-700 rounded text-[11px] font-sans font-semibold border border-amber-500/30 w-fit">Review</span>
+                <span><span class="font-semibold text-slate-700">Manual receipt uploads only</span> — opens the uploaded slip to Approve & Issue Tickets, or Reject.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-500 font-sans">
+                <span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[11px] font-sans w-fit">Tickets</span>
+                <span>view delegates and issued QR tickets — always safe to click.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-sans">
+                <span class="px-2 py-1 bg-rose-950/60 text-rose-300 rounded text-[11px] font-sans w-fit"><i class="fa-solid fa-trash"></i></span>
+                <span class="text-rose-500 font-semibold">permanently deletes the registration and all its attendees — cannot be undone.</span>
+            </div>
+        </div>
+
+        <!-- Site Usage (Vercel Web Analytics) -->
+        <div class="space-y-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-chart-column text-accent-500"></i> Site Usage</h2>
+                <p class="text-xs text-slate-500">Visitor traffic to the public event page, via Vercel Web Analytics. Aggregate only — no visitor-level data.</p>
+            </div>
+            <div id="analytics-panel">
+                <div class="glass-panel p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">
+                    <i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Loading usage data…
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Receipt Review Modal -->
+    <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel max-w-lg w-full p-6 rounded-3xl border border-slate-300 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-file-invoice text-emerald-400"></i> Verify Payment Receipt</h3>
+                <button onclick="closeReceiptModal()" class="text-slate-500 hover:text-slate-900"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="receipt-modal-content" class="space-y-4 text-xs"></div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                <button onclick="verifyReceipt(false)" class="px-4 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold">Reject Receipt</button>
+                <button onclick="verifyReceipt(true)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg">Approve & Issue Tickets</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendees / Tickets Modal -->
+    <div id="modal-attendees" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel max-w-2xl w-full p-6 rounded-3xl border border-slate-300 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-id-badge text-brand-400"></i> Delegates & Tickets</h3>
+                <button onclick="closeAttendeesModal()" class="text-slate-500 hover:text-slate-900"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="attendees-modal-content" class="space-y-3 text-xs"></div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        let ADMIN_KEY = null;
+        let REGISTRATIONS = [];
+        let currentReceiptRegId = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            ADMIN_KEY = localStorage.getItem('mmid_admin_key');
+            if (!ADMIN_KEY) ADMIN_KEY = promptForKey();
+            await loadDashboard();
+            document.getElementById('dash-search').addEventListener('input', renderTable);
+            document.getElementById('dash-filter-status').addEventListener('change', renderTable);
+            document.getElementById('dash-filter-package').addEventListener('change', renderTable);
+            loadAnalytics();
+        });
+
+        function promptForKey() {
+            const key = prompt('Enter admin key:') || '';
+            localStorage.setItem('mmid_admin_key', key);
+            return key;
+        }
+
+        function clearAdminKey() {
+            localStorage.removeItem('mmid_admin_key');
+            location.reload();
+        }
+
+        async function api(path, opts = {}) {
+            const res = await fetch(path, {
+                ...opts,
+                headers: { ...(opts.headers || {}), 'x-admin-key': ADMIN_KEY },
+            });
+            if (res.status === 403) {
+                showToast('Invalid admin key', 'error');
+                localStorage.removeItem('mmid_admin_key');
+                ADMIN_KEY = promptForKey();
+                return api(path, opts);
+            }
+            return res;
+        }
+
+        async function loadDashboard() {
+            try {
+                const res = await api('/api/participants');
+                const data = await res.json();
+                REGISTRATIONS = data.data || [];
+                updateMetrics(data.stats);
+                renderTable();
+            } catch (e) {
+                showToast('Failed to load dashboard data', 'error');
+            }
+        }
+
+        function updateMetrics(stats) {
+            document.getElementById('metric-total-registrations').textContent = stats.totalRegistrations;
+            document.getElementById('metric-total-attendees').textContent = `(${stats.totalAttendees} attendees)`;
+            document.getElementById('metric-paid-count').textContent = stats.paid;
+            document.getElementById('metric-total-revenue').textContent = `RM ${stats.revenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            document.getElementById('metric-pending-count').textContent = stats.pending;
+            document.getElementById('metric-checkedin-count').textContent = stats.checkedIn;
+            const pct = stats.totalAttendees ? Math.round((stats.checkedIn / stats.totalAttendees) * 100) : 0;
+            document.getElementById('metric-checkin-pct').textContent = `(${pct}%)`;
+        }
+
+        function deriveStatus(reg) {
+            if (reg.paid) return 'PAID';
+            if (reg.paymentMethod === 'MANUAL_RECEIPT') return reg.receiptStatus || 'PENDING';
+            return 'AWAITING_PAYMENT';
+        }
+
+        function statusBadge(status, billUrl) {
+            if (status === 'AWAITING_PAYMENT') {
+                const classes = 'px-2 py-0.5 rounded bg-slate-700/50 text-slate-600 border border-slate-600 text-[10px] font-bold';
+                return billUrl
+                    ? `<a href="${billUrl}" target="_blank" rel="noopener" class="${classes} hover:bg-slate-700/70 hover:text-slate-900 inline-flex items-center gap-1">AWAITING PAY <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>`
+                    : `<span class="${classes}">AWAITING PAY</span>`;
+            }
+            const map = {
+                PAID:     '<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>PAID</span>',
+                PENDING:  '<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/20 text-[10px] font-bold"><i class="fa-solid fa-clock mr-1"></i>VERIFY</span>',
+                REJECTED: '<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold">REJECTED</span>',
+            };
+            return map[status] || status;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('dashboard-table-body');
+            const emptyState = document.getElementById('table-empty-state');
+            const searchTerm = document.getElementById('dash-search').value.toLowerCase();
+            const filterStatus = document.getElementById('dash-filter-status').value;
+            const filterPkg = document.getElementById('dash-filter-package').value;
+
+            const filtered = REGISTRATIONS.filter(reg => {
+                const status = deriveStatus(reg);
+                if (filterStatus !== 'ALL' && status !== filterStatus) return false;
+                if (filterPkg !== 'ALL' && reg.packageType !== filterPkg) return false;
+                if (searchTerm) {
+                    const hay = [reg.id, ...reg.attendees.flatMap(a => [a.fullName, a.email, a.nricPassport, a.mdcNo])]
+                        .filter(Boolean).join(' ').toLowerCase();
+                    if (!hay.includes(searchTerm)) return false;
+                }
+                return true;
+            });
+
+            tbody.innerHTML = '';
+            emptyState.classList.toggle('hidden', filtered.length > 0);
+
+            filtered.forEach(reg => {
+                const primary = reg.attendees.find(a => a.isPrimary) || reg.attendees[0] || {};
+                const status = deriveStatus(reg);
+                const dateStr = new Date(reg.registeredAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+                const methodBadge = reg.paymentMethod === 'BILLPLZ'
+                    ? '<span class="text-brand-400"><i class="fa-solid fa-credit-card"></i> Billplz</span>'
+                    : '<span class="text-emerald-400"><i class="fa-solid fa-file-invoice"></i> Slip Upload</span>';
+
+                let actions = `<button onclick="openAttendeesModal('${reg.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[11px] font-sans">Tickets</button>`;
+                if (status === 'PENDING') {
+                    actions = `<button onclick="openReceiptModal('${reg.id}')" class="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 rounded text-[11px] font-sans font-semibold border border-amber-500/30 mr-1">Review</button>` + actions;
+                }
+                if (status === 'AWAITING_PAYMENT') {
+                    actions = `<button onclick="verifyBillplzPayment('${reg.id}')" class="px-2 py-1 bg-brand-500/20 hover:bg-brand-500/30 text-brand-300 rounded text-[11px] font-sans font-semibold border border-brand-500/30 mr-1">Verify</button>` + actions;
+                }
+                actions += `<button onclick="deleteRegistration('${reg.id}')" class="px-2 py-1 bg-rose-950/60 hover:bg-rose-900 text-rose-300 rounded text-[11px] font-sans ml-1"><i class="fa-solid fa-trash"></i></button>`;
+
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 px-4"><span class="font-bold text-slate-900 block">${reg.id}</span><span class="text-[10px] text-slate-400">${dateStr}</span></td>
+                        <td class="py-3 px-4 font-sans"><span class="font-semibold text-slate-700 block">${primary.fullName || '—'}</span><span class="text-[10px] text-slate-500 font-mono">${primary.email || ''} • ${primary.mdcNo || 'N/A'}</span></td>
+                        <td class="py-3 px-4 font-sans text-xs"><span class="text-slate-600 block">${reg.packageType === 'COMBO' ? 'Combo (2-Day)' : 'Lecture Only'}</span><span class="text-[10px] text-slate-400">${reg.categoryLabel}</span></td>
+                        <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">${reg.paxCount} pax</span></td>
+                        <td class="py-3 px-4 font-bold text-slate-900">RM ${reg.totalAmount.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-xs font-sans">${methodBadge}</td>
+                        <td class="py-3 px-4">${statusBadge(status, reg.billUrl)}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">${actions}</td>
+                    </tr>`);
+            });
+        }
+
+        function openReceiptModal(regId) {
+            currentReceiptRegId = regId;
+            const reg = REGISTRATIONS.find(r => r.id === regId);
+            const primary = reg.attendees.find(a => a.isPrimary) || reg.attendees[0];
+            document.getElementById('receipt-modal-content').innerHTML = `
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex justify-between font-bold"><span class="text-slate-900">${reg.id} - ${primary.fullName}</span><span class="text-emerald-400">RM ${reg.totalAmount.toFixed(2)}</span></div>
+                    <div class="text-slate-500 text-[11px] space-y-1">
+                        <div>Package: <strong class="text-slate-700">${reg.categoryLabel}</strong></div>
+                        <div>Email / Phone: <strong class="text-slate-700">${primary.email} (${primary.phoneMobile || 'N/A'})</strong></div>
+                        <div>Pax: <strong class="text-slate-700">${reg.paxCount}</strong></div>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <span class="text-slate-500 font-semibold block">Uploaded Receipt:</span>
+                    <a href="/api/participants/${reg.id}/receipt?key=${encodeURIComponent(ADMIN_KEY)}" target="_blank" class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between hover:border-brand-500 transition-colors">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-rose-400 text-xl"></i><span class="font-mono text-slate-600 text-xs">${reg.receiptFilename || 'receipt'}</span></div>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded">Open ↗</span>
+                    </a>
+                </div>`;
+            document.getElementById('modal-receipt').classList.remove('hidden');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('modal-receipt').classList.add('hidden');
+            currentReceiptRegId = null;
+        }
+
+        async function verifyReceipt(approved) {
+            if (!currentReceiptRegId) return;
+            try {
+                const res = await api(`/api/participants/${currentReceiptRegId}/receipt`, {
+                    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ approved }),
+                });
+                if (!res.ok) throw new Error((await res.json()).error);
+                showToast(approved ? 'Receipt approved — tickets queued for sending.' : 'Receipt rejected.', approved ? 'success' : 'info');
+                closeReceiptModal();
+                await loadDashboard();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function verifyBillplzPayment(regId) {
+            try {
+                const res = await api(`/api/participants/${regId}/verify-payment`);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                showToast(data.message, data.status === 'confirmed' || data.status === 'paid' ? 'success' : 'info');
+                await loadDashboard();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        function openAttendeesModal(regId) {
+            const reg = REGISTRATIONS.find(r => r.id === regId);
+            const rows = reg.attendees.map(a => `
+                <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="font-bold text-slate-900 block">${a.title || ''} ${a.fullName}</span>
+                        <span class="text-[10px] text-slate-500 font-mono">${a.email}${a.nricPassport ? ' • ' + a.nricPassport : ''}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${a.checkedIn
+                            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">CHECKED IN</span>'
+                            : '<span class="px-2 py-0.5 rounded bg-slate-700/50 text-slate-600 text-[10px]">NOT IN</span>'}
+                        <button onclick="resendTicket(${a.id})" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[11px] font-sans" ${reg.paid ? '' : 'disabled title="Not paid yet"'}>Resend</button>
+                    </div>
+                </div>`).join('');
+            document.getElementById('attendees-modal-content').innerHTML = rows;
+            document.getElementById('modal-attendees').classList.remove('hidden');
+        }
+
+        function closeAttendeesModal() {
+            document.getElementById('modal-attendees').classList.add('hidden');
+        }
+
+        async function resendTicket(attendeeId) {
+            try {
+                const res = await api(`/api/participants/resend-ticket/${attendeeId}`, { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                showToast('Ticket resent to ' + data.email, 'success');
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function deleteRegistration(regId) {
+            if (!confirm(`Delete registration ${regId}? This cannot be undone.`)) return;
+            try {
+                const res = await api(`/api/participants/${regId}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error((await res.json()).error);
+                showToast('Registration deleted', 'info');
+                await loadDashboard();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function sendReminders() {
+            if (!confirm('Send payment reminders to all unpaid/pending registrations?')) return;
+            try {
+                const res = await api('/api/participants/remind', { method: 'POST' });
+                const data = await res.json();
+                showToast(`Reminders sent: ${data.sent}/${data.total}`, 'success');
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        function exportToCSV() {
+            let csv = 'Registration_ID,Full_Name,NRIC_Passport,Email,Mobile,MDC_No,Package,Pax,Amount,Payment_Method,Payment_Status,Checked_In\n';
+            REGISTRATIONS.forEach(reg => {
+                const status = deriveStatus(reg);
+                reg.attendees.forEach(a => {
+                    csv += `"${reg.id}","${a.fullName}","${a.nricPassport || ''}","${a.email}","${a.phoneMobile || ''}","${a.mdcNo || ''}","${reg.packageType}",${reg.paxCount},${reg.totalAmount},"${reg.paymentMethod}","${status}","${a.checkedIn ? 'YES' : 'NO'}"\n`;
+                });
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MMID2027_Delegates_${Date.now()}.csv`;
+            a.click();
+            showToast('CSV exported', 'success');
+        }
+
+        // ── Site Usage (Vercel Web Analytics) ──────────────────────────
+        const ANALYTICS_REASONS = {
+            no_token: 'Analytics access token is not configured.',
+            no_project: 'Analytics project ID is not configured.',
+            api_error: 'Could not reach the Vercel Analytics API.',
+        };
+
+        async function loadAnalytics() {
+            const panel = document.getElementById('analytics-panel');
+            try {
+                const res = await api('/api/analytics');
+                const data = await res.json();
+                if (!data.connected) return renderAnalyticsDisconnected(panel, data);
+                renderAnalyticsConnected(panel, data);
+            } catch (e) {
+                renderAnalyticsDisconnected(panel, { reason: 'api_error', detail: e.message });
+            }
+        }
+
+        function renderAnalyticsDisconnected(panel, data) {
+            const message = ANALYTICS_REASONS[data.reason] || 'Web Analytics is not connected yet.';
+            panel.innerHTML = `
+                <div class="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+                    <div class="flex items-start gap-3">
+                        <span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">${message}</p>
+                            ${data.detail ? `<p class="text-[11px] text-slate-400 font-mono mt-0.5">${data.detail}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="border-t border-slate-200 pt-4">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">Setup steps</span>
+                        <ol class="text-[11px] text-slate-600 space-y-1.5 list-decimal list-inside font-sans">
+                            <li>Turn on Web Analytics in the Vercel dashboard → <strong>Analytics</strong> tab → <strong>Enable</strong>.</li>
+                            <li>Add a <code class="px-1 py-0.5 bg-slate-100 rounded text-[10px]">VERCEL_ANALYTICS_TOKEN</code> environment variable (a Vercel access token that can read this project).</li>
+                            <li>Redeploy the project.</li>
+                        </ol>
+                    </div>
+                </div>`;
+        }
+
+        function renderAnalyticsConnected(panel, data) {
+            const fmt = n => n.toLocaleString('en-US');
+            const maxViews = Math.max(1, ...data.daily.map(d => d.views));
+            const barWidth = 6, gap = 2;
+            const chartW = data.daily.length * (barWidth + gap);
+            const chartH = 60;
+            const bars = data.daily.map((d, i) => {
+                const h = Math.max(1, Math.round((d.views / maxViews) * (chartH - 4)));
+                return `<rect x="${i * (barWidth + gap)}" y="${chartH - h}" width="${barWidth}" height="${h}" rx="1.5" fill="#3b82f6" opacity="0.85"><title>${d.key}: ${d.views} views</title></rect>`;
+            }).join('');
+
+            const rankList = (rows, icon) => {
+                if (!rows || !rows.length) return '<p class="text-[11px] text-slate-400 py-2">No data yet.</p>';
+                const max = Math.max(1, ...rows.map(r => r.views));
+                return rows.slice(0, 6).map(r => `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-600 font-sans truncate max-w-[70%]" title="${r.key}"><i class="fa-solid ${icon} text-slate-400 mr-1"></i>${r.key}</span>
+                            <span class="text-slate-900 font-semibold">${fmt(r.views)}</span>
+                        </div>
+                        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-accent-500 rounded-full" style="width:${Math.max(4, Math.round((r.views / max) * 100))}%"></div></div>
+                    </div>`).join('');
+            };
+
+            panel.innerHTML = `
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                    <div class="glass-card p-4 rounded-2xl border border-slate-200">
+                        <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Page Views</span><span class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></span></div>
+                        <div class="mt-2 text-2xl font-bold text-slate-900">${fmt(data.totals.views)}</div>
+                    </div>
+                    <div class="glass-card p-4 rounded-2xl border border-slate-200">
+                        <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Visitors</span><span class="w-8 h-8 rounded-lg bg-accent-500/20 text-accent-600 flex items-center justify-center text-xs"><i class="fa-solid fa-user-group"></i></span></div>
+                        <div class="mt-2 text-2xl font-bold text-slate-900">${fmt(data.totals.visitors)}</div>
+                    </div>
+                    <div class="glass-card p-4 rounded-2xl border border-slate-200 col-span-2 flex items-center justify-between">
+                        <div><span class="text-xs font-semibold text-slate-500 block">Date range</span><span class="text-xs text-slate-700 font-mono">${data.since} → ${data.until}</span></div>
+                        <span class="text-[10px] text-slate-400">${data.days}d</span>
+                    </div>
+                </div>
+                <div class="glass-panel p-4 rounded-2xl border border-slate-200 mb-4">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">Daily page views</span>
+                    ${data.daily.length
+                        ? `<svg viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="none" class="w-full h-16">${bars}</svg>`
+                        : '<p class="text-[11px] text-slate-400 py-2">No data yet.</p>'}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-panel p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Top pages</span>
+                        ${rankList(data.pages, 'fa-file')}
+                    </div>
+                    <div class="glass-panel p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Countries</span>
+                        ${rankList(data.countries, 'fa-earth-asia')}
+                    </div>
+                    <div class="glass-panel p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Devices</span>
+                        ${rankList(data.devices, 'fa-mobile-screen')}
+                    </div>
+                    <div class="glass-panel p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Referrers</span>
+                        ${rankList(data.referrers, 'fa-link')}
+                    </div>
+                </div>`;
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bg = 'bg-white text-slate-900 border-slate-300';
+            if (type === 'success') bg = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (type === 'error') bg = 'bg-rose-50 text-rose-700 border-rose-200';
+            toast.className = `p-3.5 rounded-xl border ${bg} text-xs shadow-2xl flex items-center gap-2 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+    </script>
+</body>
+</html>
