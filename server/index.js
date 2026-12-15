@@ -57,7 +57,6 @@ app.use('/api/participants', require('./routes/participants'));
 app.use('/api/billplz',      require('./routes/billplz'));
 app.use('/api/analytics',    require('./routes/analytics'));
 
-// ... rest of file unchanged ...
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../registration.html'));
