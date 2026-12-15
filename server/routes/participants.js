@@ -6,6 +6,7 @@ const router  = express.Router();
 const db      = require('../services/db');
 const ev      = require('../event-config');
 const mailer  = require('../services/email');
+const crypto  = require('crypto');
 
 // ── Auth middleware ───────────────────────────────────────────
 function adminAuth(req, res, next) {
@@ -16,9 +17,34 @@ function adminAuth(req, res, next) {
   next();
 }
 
-// ── Public (no auth) — used by the onsite check-in kiosk ───────
+// Check-in kiosk: header x-kiosk-pin (env KIOSK_PIN) or the admin key. With no KIOSK_PIN
+// set, only the admin key opens the kiosk. 10 wrong tries per IP per 5 minutes lock it out.
+const sameSecret = (a, b) => {
+  if (!a || !b) return false;
+  const x = crypto.createHash('sha256').update(String(a)).digest();
+  const y = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(x, y);
+};
+const failures = new Map();
+function kioskAuth(req, res, next) {
+  const ip = req.ip || req.socket.remoteAddress || '?';
+  const now = Date.now();
+  const f = failures.get(ip);
+  if (f && f.until > now && f.n >= 10) return res.status(429).json({ error: 'Too many wrong PINs. Try again in a few minutes.' });
+  const pin = req.headers['x-kiosk-pin'];
+  const key = req.headers['x-admin-key'];
+  if (sameSecret(pin, process.env.KIOSK_PIN) || sameSecret(key, process.env.ADMIN_SECRET_KEY)) {
+    failures.delete(ip);
+    return next();
+  }
+  const n = f && f.until > now ? f.n + 1 : 1;
+  failures.set(ip, { n, until: now + 5 * 60 * 1000 });
+  res.status(403).json({ error: 'Wrong or missing PIN' });
+}
 
-// GET /api/participants/stats
+// ── Public ───────────────────────────────────────────────────────
+
+// GET /api/participants/stats  (counts only; the registration page reads workshop seats from it)
 router.get('/stats', async (req, res) => {
   try {
     res.json(await db.getStats());
@@ -26,7 +52,7 @@ router.get('/stats', async (req, res) => {
 });
 
 // GET /api/participants/onsite-search?q=...
-router.get('/onsite-search', async (req, res) => {
+router.get('/onsite-search', kioskAuth, async (req, res) => {
   try {
     const q = (req.query.q || '').trim();
     if (q.length < 2) return res.json({ data: [] });
@@ -35,7 +61,7 @@ router.get('/onsite-search', async (req, res) => {
 });
 
 // GET /api/participants/attendee/by-qr/:qrHash — used after camera scan
-router.get('/attendee/by-qr/:qrHash', async (req, res) => {
+router.get('/attendee/by-qr/:qrHash', kioskAuth, async (req, res) => {
   try {
     const attendee = await db.findAttendeeByQr(req.params.qrHash);
     if (!attendee) return res.status(404).json({ error: 'Invalid QR code' });
@@ -44,8 +70,8 @@ router.get('/attendee/by-qr/:qrHash', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// PATCH /api/participants/attendee/:attendeeId/checkin  (kiosk — no admin key)
-router.patch('/attendee/:attendeeId/checkin', async (req, res) => {
+// PATCH /api/participants/attendee/:attendeeId/checkin  (kiosk PIN or admin key)
+router.patch('/attendee/:attendeeId/checkin', kioskAuth, async (req, res) => {
   try {
     const { attendeeId } = req.params;
     const { mode } = req.body;

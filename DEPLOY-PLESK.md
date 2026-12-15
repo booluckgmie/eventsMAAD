@@ -159,6 +159,7 @@ In Plesk Node.js settings → scroll to **Environment Variables** → add each o
 | `BILLPLZ_COLLECTION_ID` | `MAADevents` |
 | `BILLPLZ_SANDBOX` | `false` |
 | `ADMIN_SECRET_KEY` | *(generate below)* |
+| `KIOSK_PIN` | PIN for the `/checkin` kiosk, e.g. 6 digits. Without it only the admin key opens the kiosk. |
 
 **Generate ADMIN_SECRET_KEY** (run this locally):
 ```bash

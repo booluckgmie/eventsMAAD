@@ -151,12 +151,40 @@ tr:hover td{background:#fdf9f6}
   </div>
 </main>
 
+<div id="pin-gate" class="hide" style="position:fixed;inset:0;background:rgba(42,33,39,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px">
+  <form id="pin-form" style="background:var(--cream);border-radius:16px;padding:28px;max-width:340px;width:100%;text-align:center">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--maroon);margin:0 0 6px">Check-in PIN</h2>
+    <p class="sm" style="margin:0 0 16px">Enter the kiosk PIN to open check-in.</p>
+    <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" style="width:100%;padding:12px;font-size:20px;text-align:center;border:1px solid var(--line);border-radius:10px;box-sizing:border-box">
+    <p id="pin-err" class="sm" style="color:var(--err);min-height:18px;margin:8px 0"></p>
+    <button class="btn big" style="margin-top:0">Open</button>
+  </form>
+</div>
 <div id="toasts"></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg,type){const d=document.createElement('div');d.className='t '+(type==='error'?'e':type==='success'?'s':'');d.textContent=msg;$('toasts').append(d);setTimeout(()=>d.remove(),3500)}
+
+// Kiosk PIN: kept for this browser tab only. An admin who is signed in on this browser needs no PIN.
+function pinValue(){return sessionStorage.getItem('maad_kiosk_pin')||localStorage.getItem('maad_admin_key')||''}
+function askPin(msg){
+  $('pin-err').textContent=msg||'';$('pin-input').value='';
+  $('pin-gate').classList.remove('hide');$('pin-input').focus();
+  return new Promise(r=>{$('pin-form').onsubmit=e=>{e.preventDefault();const v=$('pin-input').value.trim();if(!v)return;
+    sessionStorage.setItem('maad_kiosk_pin',v);$('pin-gate').classList.add('hide');r(v)}});
+}
+async function kfetch(url,opt={}){
+  for(let i=0;i<3;i++){
+    const pin=pinValue()||await askPin();
+    const res=await fetch(url,{...opt,headers:{...(opt.headers||{}),'x-kiosk-pin':pin}});
+    if(res.status!==403)return res;
+    sessionStorage.removeItem('maad_kiosk_pin');
+    await askPin('Wrong PIN, try again.');
+  }
+  throw new Error('PIN rejected');
+}
 
 let html5QrCode=null,scannerRunning=false,currentAttendeeId=null;
 $('btn-toggle-scanner').addEventListener('click',toggleScanner);
@@ -192,7 +220,7 @@ async function onScanSuccess(text){
 
 async function lookupByQr(qrHash){
   try{
-    const res=await fetch('/api/participants/attendee/by-qr/'+encodeURIComponent(qrHash));
+    const res=await kfetch('/api/participants/attendee/by-qr/'+encodeURIComponent(qrHash));
     const data=await res.json();
     if(!res.ok){toast(data.error||'Not found','error');return}
     displayCard(data.attendee,data.registration);
@@ -203,7 +231,7 @@ async function handleManualSearch(){
   const q=$('onsite-search-input').value.trim();
   if(q.length<2)return;
   try{
-    const res=await fetch('/api/participants/onsite-search?q='+encodeURIComponent(q));
+    const res=await kfetch('/api/participants/onsite-search?q='+encodeURIComponent(q));
     const data=await res.json();
     const box=$('search-results');
     if(!data.data.length){box.innerHTML='<p class="sm" style="margin:6px 0 0">No matches found.</p>';return}
@@ -245,7 +273,7 @@ async function confirmCheckin(){
   if(!currentAttendeeId)return;
   const b=$('btn-confirm');if(b)b.disabled=true;
   try{
-    const res=await fetch('/api/participants/attendee/'+encodeURIComponent(currentAttendeeId)+'/checkin',{
+    const res=await kfetch('/api/participants/attendee/'+encodeURIComponent(currentAttendeeId)+'/checkin',{
       method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'QR Scan'})});
     const data=await res.json();
     if(!res.ok){toast(data.error||'Check-in failed','error');if(b)b.disabled=false;return}
