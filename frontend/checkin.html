@@ -186,6 +186,11 @@ async function kfetch(url,opt={}){
   throw new Error('PIN rejected');
 }
 
+// Ask for the PIN as soon as the page opens (not on the first search or scan).
+(async function boot(){
+  for(;;){try{await kfetch('/api/participants/kiosk-check');return}catch(e){}}
+})();
+
 let html5QrCode=null,scannerRunning=false,currentAttendeeId=null;
 $('btn-toggle-scanner').addEventListener('click',toggleScanner);
 $('btn-search').addEventListener('click',handleManualSearch);
@@ -236,6 +241,7 @@ async function handleManualSearch(){
     const box=$('search-results');
     if(!data.data.length){box.innerHTML='<p class="sm" style="margin:6px 0 0">No matches found.</p>';return}
     box.innerHTML=data.data.map(a=>`<button type="button" data-qr="${esc(a.qrHash)}"><span>${esc(a.fullName)}</span><span class="mono sm">${esc(a.registrationId)}</span></button>`).join('');
+    if(data.data.length===1)lookupByQr(data.data[0].qrHash);   // one match: open the card straight away
   }catch(e){toast('Search failed','error')}
 }
 $('search-results').addEventListener('click',e=>{const b=e.target.closest('button[data-qr]');if(b)lookupByQr(b.dataset.qr)});

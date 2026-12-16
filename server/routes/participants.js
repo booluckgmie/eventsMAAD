@@ -33,7 +33,7 @@ function kioskAuth(req, res, next) {
   if (f && f.until > now && f.n >= 10) return res.status(429).json({ error: 'Too many wrong PINs. Try again in a few minutes.' });
   const pin = req.headers['x-kiosk-pin'];
   const key = req.headers['x-admin-key'];
-  if (sameSecret(pin, process.env.KIOSK_PIN) || sameSecret(key, process.env.ADMIN_SECRET_KEY)) {
+  if (sameSecret(pin, process.env.KIOSK_PIN) || sameSecret(pin, process.env.ADMIN_SECRET_KEY) || sameSecret(key, process.env.ADMIN_SECRET_KEY)) {
     failures.delete(ip);
     return next();
   }
@@ -50,6 +50,9 @@ router.get('/stats', async (req, res) => {
     res.json(await db.getStats());
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
+
+// GET /api/participants/kiosk-check — lets the kiosk page test its PIN when it opens
+router.get('/kiosk-check', kioskAuth, (req, res) => res.json({ ok: true }));
 
 // GET /api/participants/onsite-search?q=...
 router.get('/onsite-search', kioskAuth, async (req, res) => {
