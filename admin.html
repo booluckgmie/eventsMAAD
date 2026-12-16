@@ -62,7 +62,7 @@ tr:hover td{background:#fdf9f6}
 .x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--mute)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;word-break:break-word}
 .att{display:grid;grid-template-columns:auto 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.att .qr{width:112px;height:112px;display:grid;place-items:center}
+.att .qr{width:136px;height:136px;display:grid;place-items:center}
 .att h4{margin:0;font-size:16px;color:var(--maroon)}
 .rv{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:14px;padding:10px;text-align:center}
 .rv img{max-width:100%;max-height:340px;border-radius:8px}
@@ -275,7 +275,7 @@ function openTickets(r){
         <button class="btn btn-o btn-s" data-rs="${a.id}" ${r.paid?'':'disabled title="Only available once paid"'}>Resend ticket</button>
       </div></div></div>`).join('');
   $('ov-tk').classList.add('on');
-  r.attendees.forEach(a=>{const el=$('qr-'+a.id);if(el&&window.QRCode)new QRCode(el,{text:JSON.stringify({qr:a.qrHash,id:r.id,name:a.fullName,event:'MAAD2027',v:1}),width:104,height:104,colorDark:'#5a2239',colorLight:'#ffffff'})});
+  r.attendees.forEach(a=>{const el=$('qr-'+a.id);if(el&&window.QRCode)new QRCode(el,{text:'MAAD2027:'+a.qrHash,width:128,height:128,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})});
 }
 $('tk-body').addEventListener('click',async e=>{
   const ci=e.target.closest('[data-ci]'),rs=e.target.closest('[data-rs]');

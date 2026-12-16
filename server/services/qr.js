@@ -4,21 +4,16 @@
 const QRCode = require('qrcode');
 
 const QR_OPTS = {
-  errorCorrectionLevel: 'H',
-  margin: 2,
-  width:  400,
-  color:  { dark: '#0f1e36', light: '#ffffff' },
+  errorCorrectionLevel: 'M',
+  margin: 4,
+  width:  480,
+  color:  { dark: '#000000', light: '#ffffff' },
 };
 
-/** Build payload encoded inside the QR (verified at check-in kiosk) */
+/** Payload encoded in the QR: short on purpose (a 24-character hash gives a large, easy-to-scan code).
+ *  The kiosk also reads the older JSON payload {qr, id, name, event, v}. */
 function buildPayload(attendee) {
-  return JSON.stringify({
-    qr:    attendee.qrHash,
-    id:    attendee.registrationId,
-    name:  attendee.fullName,
-    event: 'MAAD2027',
-    v:     1,
-  });
+  return 'MAAD2027:' + attendee.qrHash;
 }
 
 /** Returns base64 PNG string — for inline email embedding */
