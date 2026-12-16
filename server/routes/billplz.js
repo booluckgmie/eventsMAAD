@@ -25,6 +25,13 @@ function verifyXSignature(body) {
   }
 }
 
+// GET /api/billplz/check?key=ADMIN_SECRET_KEY — why "Failed to create payment link" happens (no secrets shown)
+router.get('/check', async (req, res) => {
+  const key = req.headers['x-admin-key'] || req.query.key;
+  if (!key || key !== process.env.ADMIN_SECRET_KEY) return res.status(403).json({ error: 'Unauthorized' });
+  res.json(await require('../services/billplz').checkConfig());
+});
+
 router.post('/webhook', async (req, res) => {
   try {
     const body = req.body;

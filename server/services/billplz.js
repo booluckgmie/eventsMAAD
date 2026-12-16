@@ -241,7 +241,27 @@ function dueDateStr(days) {
   return d.toISOString().slice(0, 10);
 }
 
+// Admin diagnostic: reads the collection from Billplz and reports what is wrong, never the key itself.
+async function checkConfig() {
+  const out = {
+    mode: isSandbox ? 'SANDBOX' : 'PRODUCTION',
+    apiKeySet: Boolean(BILLPLZ_API_KEY), apiKeyLength: (BILLPLZ_API_KEY || '').length,
+    apiKeyHasWhitespace: /\s/.test(BILLPLZ_API_KEY || '') || /^["']|["']$/.test(BILLPLZ_API_KEY || ''),
+    collectionIdSet: Boolean(COLLECTION_ID), collectionIdHasWhitespace: /\s/.test(COLLECTION_ID || ''),
+    xSignatureKeySet: Boolean(X_SIGNATURE_KEY),
+    frontendUrl: process.env.FRONTEND_URL || '(not set; default https://events.maad.com.my)',
+  };
+  try {
+    const c = await apiRequest('GET', `/collections/${encodeURIComponent((COLLECTION_ID || '').trim())}`);
+    out.billplz = { ok: true, collectionTitle: c.title, status: c.status };
+  } catch (err) {
+    out.billplz = { ok: false, error: err.message };
+  }
+  return out;
+}
+
 module.exports = {
+  checkConfig,
   createBill,
   getBill,
   getBillStatus,
