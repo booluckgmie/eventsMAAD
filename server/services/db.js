@@ -289,7 +289,8 @@ async function checkinAttendee(attendeeId, mode) {
 
 async function emailExists(email) {
   const r = await rows(`SELECT a.id FROM ${ATT} a JOIN ${REG} r ON r.id = a.registration_id
-     WHERE a.email = ? AND r.event_code = ? LIMIT 1`, [email.toLowerCase(), EVT]);
+     WHERE a.email = ? AND r.event_code = ? AND COALESCE(r.receipt_status, '') <> 'REJECTED' LIMIT 1`,
+    [email.toLowerCase(), EVT]);
   return r.length > 0;
 }
 

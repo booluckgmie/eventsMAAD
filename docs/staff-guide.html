@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>MAAD Lecture 2027: staff guide for admin and check-in</title>
+<style>
+:root{--maroon:#5a2239;--rose:#a8566f;--blush:#f3e4e2;--cream:#faf5f0;--ink:#2a2127;--mute:#6f5f66;--line:#e3cfd0;--ok:#2f6b4f;--okbg:#e4f1ea;--warn:#8a5a12;--warnbg:#fbf0d9;--err:#a3262f;--errbg:#fbe9ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px 60px}
+header{background:var(--maroon);color:#fff;padding:34px 0 30px}
+header .wrap{padding-bottom:0}
+header small{letter-spacing:.08em;text-transform:uppercase;font-weight:700;font-size:12px;opacity:.8}
+h1{font:400 clamp(30px,6vw,42px)/1.15 Georgia,'Times New Roman',serif;margin:6px 0 8px}
+header p{margin:0;opacity:.9;max-width:60ch}
+h2{font:400 28px/1.2 Georgia,serif;color:var(--maroon);margin:44px 0 6px}
+h3{font-size:17px;margin:26px 0 6px;color:var(--maroon)}
+p{margin:8px 0}
+.lead{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;color:var(--maroon);text-decoration:none}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.box.tip{background:var(--okbg);border-color:#b9d9c8}
+.box.warn{background:var(--warnbg);border-color:#ecd49c}
+.box.stop{background:var(--errbg);border-color:#e9b8bb}
+.box b.t{display:block;margin-bottom:2px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:4px 0 10px 46px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--maroon);color:#fff;font-weight:700;display:grid;place-items:center}
+code,.k{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--blush);border-radius:6px;padding:1px 6px;font-size:.92em}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin:12px 0}
+th{background:var(--blush);color:var(--maroon);text-align:left;padding:9px 12px;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-wait{background:var(--warnbg);color:var(--warn)}.p-no{background:var(--errbg);color:var(--err)}.p-grey{background:#eee9ea;color:var(--mute)}.p-main{background:var(--maroon);color:#fff}
+.banner{border-radius:10px;padding:8px 12px;font-weight:700;color:#fff;margin:6px 0;display:block}
+.b-ready{background:var(--maroon)}.b-done{background:var(--ok)}.b-warn{background:var(--warn)}.b-block{background:var(--err)}
+.checks li{margin:5px 0}
+footer{margin-top:44px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media print{header{background:#fff;color:#000;border-bottom:3px solid var(--maroon)}nav{display:none}.box,table{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <small>MAAD Lecture Series 2027 · Saturday 9 January 2027</small>
+  <h1>Staff guide: admin page and check-in</h1>
+  <p>For first-time users. Read parts 1 to 3 before the event. Keep part 4 open on the day.</p>
+  <nav>
+    <a href="#start">1. Before you start</a><a href="#admin">2. Admin page</a><a href="#checkin">3. Check-in kiosk</a><a href="#day">4. Event day</a><a href="#fix">5. If something goes wrong</a>
+  </nav>
+</div></header>
+
+<div class="wrap">
+
+<h2 id="start">1. Before you start</h2>
+<p class="lead">There are two pages for staff. Delegates only ever see the registration page.</p>
+<table>
+  <tr><th>Page</th><th>Address</th><th>Who uses it</th><th>You need</th></tr>
+  <tr><td>Registration</td><td><code>events.maad.com.my/4821</code></td><td>Delegates</td><td>Nothing</td></tr>
+  <tr><td>Admin</td><td><code>events.maad.com.my/admin</code></td><td>Registration team</td><td>The <b>admin key</b></td></tr>
+  <tr><td>Check-in</td><td><code>events.maad.com.my/checkin</code></td><td>Door staff</td><td>The <b>check-in PIN</b> (or the admin key)</td></tr>
+</table>
+
+<div class="box warn"><b class="t">Keys and PIN</b>
+The organiser gives you the admin key and the check-in PIN in person or by phone. Do not type them into group chats or emails. The check-in PIN opens only the check-in page. The admin key opens everything, so door staff should get the PIN, not the admin key.</div>
+
+<h3>What to prepare</h3>
+<ul class="checks">
+  <li>A phone or tablet with a working camera and mobile data or the venue Wi-Fi. Use Safari on iPhone and Chrome on Android.</li>
+  <li>For the registration team, a laptop or tablet is easier than a phone because the admin table is wide.</li>
+  <li>Charge the check-in devices. The camera drains the battery.</li>
+</ul>
+
+<h2 id="admin">2. Admin page</h2>
+<p class="lead">Use it to see who registered, confirm payments and send tickets.</p>
+
+<h3>Sign in</h3>
+<ol class="steps">
+  <li>Open <code>events.maad.com.my/admin</code>.</li>
+  <li>A small pop-up box asks "Enter admin key:". Type the key and press OK. On a phone the pop-up may look different, but the question is the same.</li>
+  <li>The browser remembers the key on that device. Press <b>Sign out</b> (top right) when you finish on a shared computer.</li>
+</ol>
+<div class="box">If you enter a wrong key, the page says "Wrong admin key" and asks again. Nothing is shown until the key is correct. If you press Cancel, the page stays empty; refresh it to be asked again.</div>
+
+<h3>What you see</h3>
+<p>The top boxes show four counts: <b>Total registered</b>, <b>Paid &amp; confirmed</b>, <b>Pending verification</b> (slips waiting for you) and <b>Checked in onsite</b>. Below them is a search box, a status filter and a table with one row per registration. Each row shows the reference (for example <code>MAAD27-1001</code>), the delegate, the package, the amount, the status and buttons.</p>
+
+<h3>Payment status</h3>
+<table>
+  <tr><th>Status</th><th>Meaning</th><th>What you do</th></tr>
+  <tr><td><span class="pill p-ok">PAID</span></td><td>Payment confirmed. The ticket was emailed.</td><td>Nothing.</td></tr>
+  <tr><td><span class="pill p-wait">VERIFY</span></td><td>The delegate paid by bank transfer and uploaded a slip. It waits for you.</td><td>Open <b>Review</b> and approve or reject.</td></tr>
+  <tr><td><span class="pill p-grey">AWAITING PAY</span></td><td>The delegate chose online payment (Billplz) and has not paid yet. Clicking the status opens their payment link.</td><td>Wait. It turns PAID by itself. Press <b>Verify</b> if a delegate says they paid and it has not changed.</td></tr>
+  <tr><td><span class="pill p-no">REJECTED</span></td><td>You rejected the slip.</td><td>The delegate gets an email. They can register again.</td></tr>
+</table>
+
+<h3>Task: approve a bank transfer slip</h3>
+<ol class="steps">
+  <li>Find the row with status <span class="pill p-wait">VERIFY</span>. The filter <b>Pending verification</b> shows only these.</li>
+  <li>Press <b>Review</b>. The uploaded slip opens in a window with the amount to expect.</li>
+  <li>Check the slip against the bank account: the amount matches, the date is recent, and the account is the MAAD Maybank account.</li>
+  <li>Press <b>Approve &amp; issue tickets</b>. The row becomes PAID and the delegate receives the ticket with a QR code by email.</li>
+  <li>If the slip is wrong or unreadable, press <b>Reject receipt</b> and confirm. The delegate receives an email.</li>
+</ol>
+<div class="box warn">Approve only after you see the money in the bank account or a valid transfer slip. An approved registration can scan in at the door.</div>
+
+<h3>Task: look up or resend a ticket</h3>
+<ol class="steps">
+  <li>Press <b>Tickets</b> on the delegate's row. A window lists each delegate with the QR code.</li>
+  <li>Press <b>Resend ticket</b> to email it again, for example when the delegate cannot find it. This works only once the registration is paid.</li>
+  <li>If the delegate cannot receive email, show the QR on this screen and let door staff scan it from there.</li>
+</ol>
+
+<h3>Task: check someone in by hand</h3>
+<p>In the same <b>Tickets</b> window, <b>Check in</b> marks the delegate as arrived. It cannot be undone, so use it only when the delegate is in front of you and the QR cannot be scanned. Prefer the check-in page.</p>
+
+<h3>Other buttons</h3>
+<table>
+  <tr><th>Button</th><th>What it does</th></tr>
+  <tr><td>Search and filters</td><td>Find a name, email, MDC number or reference. Filter by payment status.</td></tr>
+  <tr><td>Send reminders</td><td>Emails every delegate who has not paid yet (unpaid online bills and slips still waiting). It asks you to confirm.</td></tr>
+  <tr><td>Export CSV</td><td>Downloads the list as a spreadsheet for the finance team or the venue.</td></tr>
+  <tr><td>Verify</td><td>For online payments: asks Billplz whether the bill is paid and issues tickets if it is. Normally this happens by itself.</td></tr>
+  <tr><td>Delete</td><td>Removes a registration and its delegates permanently. Use it only for test entries. It asks you to confirm and cannot be undone.</td></tr>
+  <tr><td>Public site</td><td>Opens the registration page.</td></tr>
+</table>
+
+<h2 id="checkin">3. Check-in kiosk</h2>
+<p class="lead">Use it at the door. It reads the QR code from the delegate's ticket and marks them as arrived.</p>
+
+<h3>Open it</h3>
+<ol class="steps">
+  <li>Open <code>events.maad.com.my/checkin</code> on the phone or tablet.</li>
+  <li>Type the <b>check-in PIN</b> when the box appears and press <b>Open</b>. The device remembers it until you close the tab.</li>
+  <li>When the browser asks to use the camera, choose <b>Allow</b>. The camera starts by itself. If it does not, press <b>Start camera</b>.</li>
+  <li>The number at the top right shows how many delegates have checked in out of everyone registered, for example <b>12 / 40</b>.</li>
+</ol>
+
+<h3>Scan a ticket</h3>
+<ol class="steps">
+  <li>Ask the delegate to open the ticket email on their phone, or hold up a printout. Ask them to turn the screen brightness up.</li>
+  <li>Hold the QR code about 15 to 25 cm from your camera. Fill the white square on the screen, keep it flat and still.</li>
+  <li>The kiosk beeps and a card opens from the bottom. Read the coloured bar at the top of the card:</li>
+</ol>
+<table>
+  <tr><th>Bar</th><th>Meaning</th><th>What you do</th></tr>
+  <tr><td><span class="banner b-ready">Ready to check in</span></td><td>Paid, not yet arrived.</td><td>Press <b>Confirm check-in</b>.</td></tr>
+  <tr><td><span class="banner b-done">Checked in</span></td><td>Saved. The card closes after about 2 seconds and scanning restarts.</td><td>Nothing. Call the next person.</td></tr>
+  <tr><td><span class="banner b-warn">Already checked in</span></td><td>This ticket was used earlier. The card shows the time.</td><td>Ask politely. It may be a shared ticket or a second attempt. Send them to the registration desk if unclear.</td></tr>
+  <tr><td><span class="banner b-block">Payment not confirmed</span></td><td>No payment is recorded for this registration.</td><td>Do not admit yet. Send them to the registration desk. The team can approve a slip in the admin page.</td></tr>
+</table>
+<p>The card also shows the delegate's name, package (Lecture, or Lecture + Workshop), payment status, MDC number and food preference. Check the package if someone claims workshop access.</p>
+<p>Press <b>Scan next</b> to close the card at any time and scan the next person.</p>
+
+<h3>No QR code? Search instead</h3>
+<ol class="steps">
+  <li>Type at least two letters of the name, the MDC number or the reference (for example <code>MAAD27-1001</code>) in the search box and press <b>Search</b>.</li>
+  <li>One match opens the card at once. Several matches appear as a list; tap the right person.</li>
+  <li>Confirm the person's name with them before pressing <b>Confirm check-in</b>.</li>
+</ol>
+
+<h3>Useful buttons</h3>
+<ul class="checks">
+  <li><b>Light</b> turns the phone torch on in a dim hall. It shows only on phones that support it.</li>
+  <li><b>Stop camera</b> pauses the camera to save battery. <b>Start camera</b> turns it back on.</li>
+</ul>
+
+<h2 id="day">4. Event day checklist</h2>
+<div class="box tip"><b class="t">One day before</b>
+<ul class="checks">
+  <li>Open <code>/admin</code> and clear the <span class="pill p-wait">VERIFY</span> queue. Check the <b>Send reminders</b> button for anyone still unpaid.</li>
+  <li>Download the CSV as a backup of the guest list.</li>
+  <li>Test the kiosk with one real ticket on each device you will use.</li>
+</ul></div>
+<div class="box tip"><b class="t">Before the doors open</b>
+<ul class="checks">
+  <li>Open <code>/checkin</code> on every door device and enter the PIN.</li>
+  <li>Plug in chargers. Set the screen to stay awake.</li>
+  <li>Keep one laptop signed in to <code>/admin</code> at the registration desk.</li>
+</ul></div>
+<div class="box tip"><b class="t">During registration</b>
+<ul class="checks">
+  <li>Door staff scan and confirm. The registration desk handles anyone showing <b>Payment not confirmed</b>.</li>
+  <li>Walk-ins with no registration: send them to <code>events.maad.com.my/4821</code> on their own phone. After you approve their slip in the admin page, scan them in.</li>
+  <li>Watch the counter at the top of the kiosk against the guest list.</li>
+</ul></div>
+
+<h2 id="fix">5. If something goes wrong</h2>
+<table>
+  <tr><th>Problem</th><th>Try this</th></tr>
+  <tr><td>The PIN box keeps appearing</td><td>The PIN is wrong. Check it with the organiser. After 10 wrong tries the page locks for 5 minutes.</td></tr>
+  <tr><td>"Camera unavailable"</td><td>Allow the camera for <code>events.maad.com.my</code> in the browser settings, close other apps that use the camera, then press <b>Start camera</b>. On iPhone use Safari.</td></tr>
+  <tr><td>The camera works but the QR will not scan</td><td>Move closer or farther until the QR fills the white square, turn up the delegate's brightness, clean the lens, press <b>Light</b>. If it still fails, use the search box.</td></tr>
+  <tr><td>"Not a MAAD ticket QR"</td><td>The code is from another event or a screenshot of a different code. Use the search box.</td></tr>
+  <tr><td>A delegate says they paid online but it shows AWAITING PAY</td><td>Press <b>Verify</b> on that row in the admin page. If it is still unpaid, ask for the Billplz receipt.</td></tr>
+  <tr><td>A delegate lost the ticket email</td><td>In the admin page open <b>Tickets</b> and press <b>Resend ticket</b>, or search them at the kiosk.</td></tr>
+  <tr><td>The page does not load</td><td>Check the internet connection. If the whole site shows "503", tell the organiser: the application needs restarting on the server.</td></tr>
+  <tr><td>Someone was checked in by mistake</td><td>There is no undo button. Tell the organiser, who can correct it in the database.</td></tr>
+</table>
+
+<div class="box stop"><b class="t">Do not</b>
+Do not share the admin key or PIN in a chat group. Do not use <b>Delete</b> on a real registration. Do not leave <code>/admin</code> signed in on a device you hand to others.</div>
+
+<footer>MAAD Lecture Series 2027 · "Under the Prostheses: Fixed and Removable" · Wisma MDA, Petaling Jaya · Questions about the site: maadmalaysia@gmail.com</footer>
+</div>
+</body>
+</html>
