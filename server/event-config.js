@@ -46,13 +46,13 @@ const config = {
     },
   },
 
-  // ── Bank details for manual transfer (MAAD's account: set BANK_* in .env; no defaults) ──
+  // ── Bank details for manual transfer (MAAD's account; BANK_* env vars override these defaults) ──
   bank: {
-    accountName:   process.env.BANK_ACCOUNT_NAME   || '',
-    accountNumber: process.env.BANK_ACCOUNT_NUMBER || '',
-    bankName:      process.env.BANK_NAME           || '',
+    accountName:   process.env.BANK_ACCOUNT_NAME   || 'Persatuan Pergigian Estetik Malaysia',
+    accountNumber: process.env.BANK_ACCOUNT_NUMBER || '514169140255',
+    bankName:      process.env.BANK_NAME           || 'Maybank Berhad',
     branch:        process.env.BANK_BRANCH         || '',
-    swiftCode:     process.env.BANK_SWIFT          || '',
+    swiftCode:     process.env.BANK_SWIFT          || 'MBBEMYKL',
   },
 
   // ── BillPlz ───────────────────────────────────────────────────

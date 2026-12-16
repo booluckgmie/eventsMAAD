@@ -331,7 +331,7 @@ textarea{resize:vertical;min-height:72px}
     <h3 class="st"><i>3</i>Payment method</h3>
     <div class="opts">
       <label class="opt"><input type="radio" name="pay" value="BILLPLZ" checked><div><b>Online direct gateway (Billplz)</b><span>FPX, cards &amp; e-wallets. Auto-confirmed.</span></div></label>
-      <label class="opt"><input type="radio" name="pay" value="MANUAL_RECEIPT"><div><b>Manual bank transfer / CDM</b><span>Direct transfer &amp; upload payment slip.</span></div></label>
+      <label class="opt"><input type="radio" name="pay" value="MANUAL_RECEIPT"><div><b>Online Transfer / Bank Transfer / Overseas Transfer</b><span>Direct transfer &amp; upload payment slip.</span></div></label>
     </div>
     <div id="manual" class="hide">
       <div class="bank">
@@ -473,7 +473,7 @@ $('reg').addEventListener('submit',async e=>{
   if(!$('tnc').checked){showErr('Please tick the declaration to accept the Terms and Conditions.');return}
   const amt=calc(),btn=$('go');
   btn.disabled=true;btn.textContent='Submitting…';$('err').style.display='none';
-  const rows=[['Delegate',$('title').value+' '+$('name').value.trim()],['Email',$('email').value.trim()],['Package',PKG[val('pkg')]],['Amount','RM '+amt.toFixed(2)],['Payment',pay==='BILLPLZ'?'Billplz (online)':'Bank transfer / CDM']];
+  const rows=[['Delegate',$('title').value+' '+$('name').value.trim()],['Email',$('email').value.trim()],['Package',PKG[val('pkg')]],['Amount','RM '+amt.toFixed(2)],['Payment',pay==='BILLPLZ'?'Billplz (online)':'Bank transfer']];
   try{
     if(!LIVE){ // preview mode: simulate
       await new Promise(r=>setTimeout(r,600));
