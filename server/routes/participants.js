@@ -47,6 +47,7 @@ function kioskAuth(req, res, next) {
 // GET /api/participants/stats  (counts only; the registration page reads workshop seats from it)
 router.get('/stats', async (req, res) => {
   try {
+    res.set('Cache-Control', 'no-store');
     res.json(await db.getStats());
   } catch (err) { res.status(500).json({ error: err.message }); }
 });

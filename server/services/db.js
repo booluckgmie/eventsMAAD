@@ -303,7 +303,7 @@ async function nextId() {
 
 // ── STATS (dashboard) ─────────────────────────────────────────
 async function getStats() {
-  const capacity = parseInt(process.env.EVENT_CAPACITY || '100', 10);
+  const capacity = parseInt(process.env.EVENT_CAPACITY || '80', 10);
   const [[regs], [atts], pkg] = await Promise.all([
     rows(`SELECT COUNT(*) AS total, SUM(paid = 1) AS paid,
                  COALESCE(SUM(CASE WHEN paid = 1 THEN total_amount END), 0) AS revenue,

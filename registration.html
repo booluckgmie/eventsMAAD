@@ -78,6 +78,7 @@ a{color:inherit}
       <div><dt>Time</dt><dd>9.00 am – 4.15 pm</dd></div>
       <div><dt>Venue</dt><dd>Wisma Malaysian Dental Association (MDA), Petaling Jaya</dd></div>
       <div><dt>Organiser</dt><dd>MAAD — Lecture Series 2027</dd></div>
+      <div><dt>Seats available</dt><dd id="seatsAll">—</dd></div>
       <div><dt>Workshop seats</dt><dd id="seats">Limited to 10 participants</dd></div>
       <div id="inqrow" class="hide"><dt>Inquiries</dt><dd><a id="inq" href="#" style="color:#fff"></a></dd></div>
     </dl>
@@ -391,13 +392,30 @@ const PKG={LECTURE:'Lecture',LECTURE_WORKSHOP:'Lecture + Workshop'};
 const MAX_FILE=3*1024*1024;
 let EV=PREVIEW,LIVE=false,file=null;
 
+// Workshop seats come from the database (paid, manual transfers awaiting review, bills under 60 min old).
+async function refreshSeats(){
+  try{
+    const st=await (await fetch('/api/participants/stats',{cache:'no-store'})).json();
+    if(typeof st.workshopSeatsLeft!=='number')return;
+    EV.seatsLeft=st.workshopSeatsLeft;EV.workshopCap=st.workshopCap;
+    const cap=st.workshopCap,left=st.workshopSeatsLeft;
+    if(typeof st.seatsLeft==='number'&&st.capacity)$('seatsAll').textContent=st.seatsLeft>0?st.seatsLeft+' of '+st.capacity+' seats left':'Fully booked';
+    $('seats').textContent=left>0?left+' of '+cap+' seats left':'Fully booked';
+    const lw=document.querySelector('input[name=pkg][value=LECTURE_WORKSHOP]');
+    const closedByAdmin=(EV.closedPackages||[]).includes('LECTURE_WORKSHOP');
+    if(!closedByAdmin){
+      lw.disabled=left<=0;$('lwopt').style.opacity=left<=0?.45:1;
+      $('lwopt').querySelector('span').textContent=left<=0?'Workshop fully booked':'Includes hands-on workshop · '+left+' of '+cap+' seats left';
+      if(left<=0&&lw.checked){const first=document.querySelector('input[name=pkg]:not(:disabled)');if(first){first.checked=true;first.dispatchEvent(new Event('change',{bubbles:true}))}}
+    }
+  }catch(_){}
+}
+
 async function boot(){
   try{
     const r=await fetch('/api/event',{headers:{accept:'application/json'}});
     if(!r.ok||!/json/.test(r.headers.get('content-type')||''))throw new Error('no backend');
     EV=await r.json();EV.fees=EV.pricing;LIVE=true;
-    try{const st=await (await fetch('/api/participants/stats')).json();
-      if(typeof st.workshopSeatsLeft==='number'){EV.seatsLeft=st.workshopSeatsLeft;EV.workshopCap=st.workshopCap}}catch(_){}
   }catch(e){EV=PREVIEW;LIVE=false;$('demonote').classList.remove('hide')}
   if(EV.email){$('inqrow').classList.remove('hide');$('inq').textContent=EV.email;$('inq').href='mailto:'+EV.email}
   const b=EV.bank||{};
@@ -405,13 +423,7 @@ async function boot(){
   $('b-bank').textContent=[b.bankName,b.branch].filter(Boolean).join(' / ')||'—';$('b-swift').textContent=b.swiftCode||'—';
   const closed=EV.closedPackages||[];
   closed.forEach(k=>{const r=document.querySelector('input[name=pkg][value='+k+']');if(r){r.disabled=true;r.closest('.opt').style.opacity=.45;r.closest('.opt').querySelector('span').textContent='Registration closed'}});
-  if(typeof EV.seatsLeft==='number'){
-    $('seats').textContent=EV.seatsLeft>0?EV.seatsLeft+' of '+(EV.workshopCap||10)+' seats left':'Fully booked';
-    if(EV.seatsLeft<=0){
-      const lw=document.querySelector('input[name=pkg][value=LECTURE_WORKSHOP]');lw.disabled=true;
-      $('lwopt').style.opacity=.45;$('lwopt').querySelector('span').textContent='Workshop fully booked';
-    }
-  }
+  if(LIVE){await refreshSeats();setInterval(refreshSeats,30000)}
   const open=document.querySelector('input[name=pkg]:not(:disabled)');if(open&&document.querySelector('input[name=pkg]:checked').disabled)open.checked=true;
   calc();
   const ref=new URLSearchParams(location.search).get('ref');
@@ -489,9 +501,9 @@ $('reg').addEventListener('submit',async e=>{
     if(pay==='MANUAL_RECEIPT')fd.append('receipt',file,file.name);
     const res=await fetch('/api/register',{method:'POST',body:fd});
     const data=await res.json().catch(()=>({}));
-    if(!res.ok){showErr((data.details&&data.details.join(' · '))||data.error||'Registration failed. Please try again.');return}
+    if(!res.ok){showErr((data.details&&data.details.join(' · '))||data.error||'Registration failed. Please try again.');refreshSeats();return}
     if(data.billUrl){location.href=data.billUrl;return}
-    showDone(data.message,data.id,rows);
+    refreshSeats();showDone(data.message,data.id,rows);
   }catch(err){showErr('Network error — please try again.')}
   finally{btn.disabled=false;btn.textContent='Submit registration & proceed'}
 });

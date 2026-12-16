@@ -14,7 +14,7 @@ const config = {
   date:      process.env.EVENT_DATE    || 'Saturday, 9 January 2027',
   time:      process.env.EVENT_TIME    || '9.00 am – 4.15 pm',
   venue:     process.env.EVENT_VENUE   || 'Wisma Malaysian Dental Association (MDA), Petaling Jaya',
-  capacity:  parseInt(process.env.EVENT_CAPACITY || '100', 10),
+  capacity:  parseInt(process.env.EVENT_CAPACITY || '80', 10),
   email:     process.env.EVENT_EMAIL   || 'maadmalaysia@gmail.com',
   baseUrl:   process.env.FRONTEND_URL  || 'https://events.maad.com.my',
 

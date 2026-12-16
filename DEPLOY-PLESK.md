@@ -147,7 +147,7 @@ In Plesk Node.js settings → scroll to **Environment Variables** → add each o
 | `EVENT_DATE` | `30 April 2025, Wednesday` |
 | `EVENT_TIME` | `8:00 AM – 5:00 PM` |
 | `EVENT_VENUE` | `Dewan Muktamar, PWTC, Kuala Lumpur` |
-| `EVENT_CAPACITY` | `150` |
+| `EVENT_CAPACITY` | `80` (registration closes at this many delegates) |
 | `EVENT_EMAIL` | `maadkl@yahoo.com` |
 | `FEE_PROFESSIONAL` | `150` |
 | `FEE_STUDENT` | `80` |
